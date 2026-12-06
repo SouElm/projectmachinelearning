@@ -15,7 +15,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/Sante"
+                }
               }
             }
           }
@@ -31,7 +33,13 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FicheProfil"
+                  },
+                  "type": "array",
+                  "title": "Response Profils Profils Get"
+                }
               }
             }
           }
@@ -57,7 +65,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ReponsePredire"
+                }
               }
             }
           },
@@ -93,7 +103,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseAnnee"
+                }
               }
             }
           },
@@ -129,7 +141,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseAnalyse"
+                }
               }
             }
           },
@@ -263,6 +277,56 @@
         },
         "type": "object",
         "title": "Budgets"
+      },
+      "ConseilMois": {
+        "properties": {
+          "mois": {
+            "type": "integer",
+            "title": "Mois"
+          },
+          "nom_mois": {
+            "type": "string",
+            "title": "Nom Mois"
+          },
+          "evenement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evenement"
+          },
+          "parts_pct": {
+            "$ref": "#/components/schemas/PartsPct"
+          },
+          "montants_dh": {
+            "$ref": "#/components/schemas/MontantsDh"
+          },
+          "probabilite_risque": {
+            "type": "number",
+            "title": "Probabilite Risque",
+            "description": "Probabilité que l'épargne passe sous le seuil (0 à 1)"
+          },
+          "alerte_epargne": {
+            "type": "boolean",
+            "title": "Alerte Epargne",
+            "description": "probabilite_risque >= 0,5"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mois",
+          "nom_mois",
+          "evenement",
+          "parts_pct",
+          "montants_dh",
+          "probabilite_risque",
+          "alerte_epargne"
+        ],
+        "title": "ConseilMois"
       },
       "DemandeAnalyse": {
         "properties": {
@@ -522,6 +586,98 @@
         "type": "object",
         "title": "Depenses"
       },
+      "FicheProfil": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "personnes": {
+            "type": "integer",
+            "title": "Personnes"
+          },
+          "salaire_median_dh": {
+            "type": "number",
+            "title": "Salaire Median Dh"
+          },
+          "part_etudiants": {
+            "type": "number",
+            "title": "Part Etudiants"
+          },
+          "part_loge_famille": {
+            "type": "number",
+            "title": "Part Loge Famille"
+          },
+          "taux_mois_a_risque": {
+            "type": "number",
+            "title": "Taux Mois A Risque"
+          },
+          "parts_moyennes_pct": {
+            "$ref": "#/components/schemas/PartsPct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nom",
+          "description",
+          "personnes",
+          "salaire_median_dh",
+          "part_etudiants",
+          "part_loge_famille",
+          "taux_mois_a_risque",
+          "parts_moyennes_pct"
+        ],
+        "title": "FicheProfil",
+        "description": "Un des 4 profils de comportement (K-Means)."
+      },
+      "Groupe": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "taux_mois_a_risque": {
+            "type": "number",
+            "title": "Taux Mois A Risque"
+          },
+          "parts_moyennes_pct": {
+            "$ref": "#/components/schemas/PartsPct"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "« parts annuelles prédites » ou « dépenses réelles saisies »"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nom",
+          "description",
+          "taux_mois_a_risque",
+          "parts_moyennes_pct",
+          "source"
+        ],
+        "title": "Groupe",
+        "description": "Profil K-Means le plus proche."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -534,6 +690,192 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "LigneAnalyse": {
+        "properties": {
+          "categorie": {
+            "type": "string",
+            "title": "Categorie"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "reel_dh": {
+            "type": "integer",
+            "title": "Reel Dh"
+          },
+          "conseille_dh": {
+            "type": "integer",
+            "title": "Conseille Dh"
+          },
+          "ecart_dh": {
+            "type": "integer",
+            "title": "Ecart Dh"
+          },
+          "reel_pct": {
+            "type": "number",
+            "title": "Reel Pct"
+          },
+          "conseille_pct": {
+            "type": "number",
+            "title": "Conseille Pct"
+          },
+          "budget_dh": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Dh"
+          },
+          "budget_depasse": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Depasse"
+          },
+          "objectif_epargne_atteint": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objectif Epargne Atteint",
+            "description": "Uniquement pour la ligne epargne"
+          }
+        },
+        "type": "object",
+        "required": [
+          "categorie",
+          "libelle",
+          "reel_dh",
+          "conseille_dh",
+          "ecart_dh",
+          "reel_pct",
+          "conseille_pct"
+        ],
+        "title": "LigneAnalyse",
+        "description": "Les trois derniers champs ne sont présents que si un budget est fixé pour la catégorie."
+      },
+      "MontantsDh": {
+        "properties": {
+          "alimentation": {
+            "type": "integer",
+            "title": "Alimentation"
+          },
+          "logement": {
+            "type": "integer",
+            "title": "Logement"
+          },
+          "transport": {
+            "type": "integer",
+            "title": "Transport"
+          },
+          "ecole": {
+            "type": "integer",
+            "title": "Ecole"
+          },
+          "sante": {
+            "type": "integer",
+            "title": "Sante"
+          },
+          "communication": {
+            "type": "integer",
+            "title": "Communication"
+          },
+          "shopping": {
+            "type": "integer",
+            "title": "Shopping"
+          },
+          "epargne": {
+            "type": "integer",
+            "title": "Epargne"
+          },
+          "autres": {
+            "type": "integer",
+            "title": "Autres"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alimentation",
+          "logement",
+          "transport",
+          "ecole",
+          "sante",
+          "communication",
+          "shopping",
+          "epargne",
+          "autres"
+        ],
+        "title": "MontantsDh",
+        "description": "Une valeur par catégorie, en DH arrondis."
+      },
+      "PartsPct": {
+        "properties": {
+          "alimentation": {
+            "type": "number",
+            "title": "Alimentation"
+          },
+          "logement": {
+            "type": "number",
+            "title": "Logement"
+          },
+          "transport": {
+            "type": "number",
+            "title": "Transport"
+          },
+          "ecole": {
+            "type": "number",
+            "title": "Ecole"
+          },
+          "sante": {
+            "type": "number",
+            "title": "Sante"
+          },
+          "communication": {
+            "type": "number",
+            "title": "Communication"
+          },
+          "shopping": {
+            "type": "number",
+            "title": "Shopping"
+          },
+          "epargne": {
+            "type": "number",
+            "title": "Epargne"
+          },
+          "autres": {
+            "type": "number",
+            "title": "Autres"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alimentation",
+          "logement",
+          "transport",
+          "ecole",
+          "sante",
+          "communication",
+          "shopping",
+          "epargne",
+          "autres"
+        ],
+        "title": "PartsPct",
+        "description": "Une valeur par catégorie, en % du revenu (une décimale)."
       },
       "Profil": {
         "properties": {
@@ -593,6 +935,216 @@
           "ville"
         ],
         "title": "Profil"
+      },
+      "ReponseAnalyse": {
+        "properties": {
+          "mois": {
+            "type": "integer",
+            "title": "Mois"
+          },
+          "nom_mois": {
+            "type": "string",
+            "title": "Nom Mois"
+          },
+          "evenement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evenement"
+          },
+          "total_depenses_dh": {
+            "type": "integer",
+            "title": "Total Depenses Dh"
+          },
+          "epargne_reelle_dh": {
+            "type": "integer",
+            "title": "Epargne Reelle Dh"
+          },
+          "epargne_reelle_pct": {
+            "type": "number",
+            "title": "Epargne Reelle Pct"
+          },
+          "depassement_salaire": {
+            "type": "boolean",
+            "title": "Depassement Salaire"
+          },
+          "mois_a_risque_reel": {
+            "type": "boolean",
+            "title": "Mois A Risque Reel"
+          },
+          "probabilite_risque_prevue": {
+            "type": "number",
+            "title": "Probabilite Risque Prevue"
+          },
+          "groupe_selon_depenses": {
+            "$ref": "#/components/schemas/Groupe"
+          },
+          "groupe_selon_profil": {
+            "$ref": "#/components/schemas/Groupe"
+          },
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/LigneAnalyse"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mois",
+          "nom_mois",
+          "evenement",
+          "total_depenses_dh",
+          "epargne_reelle_dh",
+          "epargne_reelle_pct",
+          "depassement_salaire",
+          "mois_a_risque_reel",
+          "probabilite_risque_prevue",
+          "groupe_selon_depenses",
+          "groupe_selon_profil",
+          "detail"
+        ],
+        "title": "ReponseAnalyse"
+      },
+      "ReponseAnnee": {
+        "properties": {
+          "ville_reconnue": {
+            "type": "boolean",
+            "title": "Ville Reconnue"
+          },
+          "groupe": {
+            "$ref": "#/components/schemas/Groupe"
+          },
+          "mois": {
+            "items": {
+              "$ref": "#/components/schemas/ConseilMois"
+            },
+            "type": "array",
+            "title": "Mois"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ville_reconnue",
+          "groupe",
+          "mois"
+        ],
+        "title": "ReponseAnnee"
+      },
+      "ReponsePredire": {
+        "properties": {
+          "mois": {
+            "type": "integer",
+            "title": "Mois"
+          },
+          "nom_mois": {
+            "type": "string",
+            "title": "Nom Mois"
+          },
+          "evenement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evenement"
+          },
+          "parts_pct": {
+            "$ref": "#/components/schemas/PartsPct"
+          },
+          "montants_dh": {
+            "$ref": "#/components/schemas/MontantsDh"
+          },
+          "probabilite_risque": {
+            "type": "number",
+            "title": "Probabilite Risque",
+            "description": "Probabilité que l'épargne passe sous le seuil (0 à 1)"
+          },
+          "alerte_epargne": {
+            "type": "boolean",
+            "title": "Alerte Epargne",
+            "description": "probabilite_risque >= 0,5"
+          },
+          "ville_reconnue": {
+            "type": "boolean",
+            "title": "Ville Reconnue"
+          },
+          "groupe": {
+            "$ref": "#/components/schemas/Groupe"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mois",
+          "nom_mois",
+          "evenement",
+          "parts_pct",
+          "montants_dh",
+          "probabilite_risque",
+          "alerte_epargne",
+          "ville_reconnue",
+          "groupe"
+        ],
+        "title": "ReponsePredire"
+      },
+      "Sante": {
+        "properties": {
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "modele_repartition": {
+            "type": "string",
+            "title": "Modele Repartition"
+          },
+          "modele_risque": {
+            "type": "string",
+            "title": "Modele Risque"
+          },
+          "nombre_profils": {
+            "type": "integer",
+            "title": "Nombre Profils"
+          },
+          "villes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Villes"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "seuil_risque_pct": {
+            "type": "number",
+            "title": "Seuil Risque Pct",
+            "description": "Seuil d'épargne (en % du revenu) sous lequel un mois est à risque"
+          }
+        },
+        "type": "object",
+        "required": [
+          "statut",
+          "modele_repartition",
+          "modele_risque",
+          "nombre_profils",
+          "villes",
+          "categories",
+          "seuil_risque_pct"
+        ],
+        "title": "Sante"
       },
       "ValidationError": {
         "properties": {

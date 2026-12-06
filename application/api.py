@@ -64,7 +64,119 @@ class DemandeAnalyse(DemandeMois):
     budgets: Budgets | None = Field(None, description="Budgets fixés par catégorie (DH), facultatif")
 
 
-@app.get("/sante", summary="État du service")
+# ---- Modèles de réponse : ils décrivent les réponses de service.py, sans rien changer. ----
+# L'ordre des champs suit celui des dictionnaires renvoyés par service.py.
+
+class PartsPct(BaseModel):
+    """Une valeur par catégorie, en % du revenu (une décimale)."""
+    alimentation: float
+    logement: float
+    transport: float
+    ecole: float
+    sante: float
+    communication: float
+    shopping: float
+    epargne: float
+    autres: float
+
+
+class MontantsDh(BaseModel):
+    """Une valeur par catégorie, en DH arrondis."""
+    alimentation: int
+    logement: int
+    transport: int
+    ecole: int
+    sante: int
+    communication: int
+    shopping: int
+    epargne: int
+    autres: int
+
+
+class Sante(BaseModel):
+    statut: str
+    modele_repartition: str
+    modele_risque: str
+    nombre_profils: int
+    villes: list[str]
+    categories: list[str]
+    seuil_risque_pct: float = Field(..., description="Seuil d'épargne (en % du revenu) sous lequel un mois est à risque")
+
+
+class FicheProfil(BaseModel):
+    """Un des 4 profils de comportement (K-Means)."""
+    id: int
+    nom: str
+    description: str
+    personnes: int
+    salaire_median_dh: float
+    part_etudiants: float
+    part_loge_famille: float
+    taux_mois_a_risque: float
+    parts_moyennes_pct: PartsPct
+
+
+class Groupe(BaseModel):
+    """Profil K-Means le plus proche."""
+    id: int
+    nom: str
+    description: str
+    taux_mois_a_risque: float
+    parts_moyennes_pct: PartsPct
+    source: str = Field(..., description="« parts annuelles prédites » ou « dépenses réelles saisies »")
+
+
+class ConseilMois(BaseModel):
+    mois: int
+    nom_mois: str
+    evenement: str | None
+    parts_pct: PartsPct
+    montants_dh: MontantsDh
+    probabilite_risque: float = Field(..., description="Probabilité que l'épargne passe sous le seuil (0 à 1)")
+    alerte_epargne: bool = Field(..., description="probabilite_risque >= 0,5")
+
+
+class ReponsePredire(ConseilMois):
+    ville_reconnue: bool
+    groupe: Groupe
+
+
+class ReponseAnnee(BaseModel):
+    ville_reconnue: bool
+    groupe: Groupe
+    mois: list[ConseilMois]
+
+
+class LigneAnalyse(BaseModel):
+    """Les trois derniers champs ne sont présents que si un budget est fixé pour la catégorie."""
+    categorie: str
+    libelle: str
+    reel_dh: int
+    conseille_dh: int
+    ecart_dh: int
+    reel_pct: float
+    conseille_pct: float
+    budget_dh: int | None = None
+    budget_depasse: bool | None = None
+    objectif_epargne_atteint: bool | None = Field(None, description="Uniquement pour la ligne epargne")
+
+
+class ReponseAnalyse(BaseModel):
+    mois: int
+    nom_mois: str
+    evenement: str | None
+    total_depenses_dh: int
+    epargne_reelle_dh: int
+    epargne_reelle_pct: float
+    depassement_salaire: bool
+    mois_a_risque_reel: bool
+    probabilite_risque_prevue: float
+    groupe_selon_depenses: Groupe
+    groupe_selon_profil: Groupe
+    detail: list[LigneAnalyse]
+
+
+@app.get("/sante", summary="État du service", response_model=Sante)
 def sante():
     _, _, _, meta, fiches = S.modeles()
     return {"statut": "ok", "modele_repartition": meta["modele_repartition"]["algorithme"],
@@ -72,23 +184,24 @@ def sante():
             "villes": S.VILLES, "categories": S.CATEGORIES, "seuil_risque_pct": S.SEUIL_RISQUE_PCT}
 
 
-@app.get("/profils", summary="Les 4 profils de comportement (K-Means)")
+@app.get("/profils", summary="Les 4 profils de comportement (K-Means)", response_model=list[FicheProfil])
 def profils():
     _, _, _, _, fiches = S.modeles()
     return [{"id": int(k)} | v for k, v in sorted(fiches["groupes"].items())]
 
 
-@app.post("/predire", summary="Répartition conseillée et alerte pour un mois")
+@app.post("/predire", summary="Répartition conseillée et alerte pour un mois", response_model=ReponsePredire)
 def predire(d: DemandeMois):
     return S.predire(d.salaire, d.profil, d.enfants, d.ville, d.loge_famille, d.mois)
 
 
-@app.post("/predire_annee", summary="Répartition et risque pour les 12 mois de 2026")
+@app.post("/predire_annee", summary="Répartition et risque pour les 12 mois de 2026", response_model=ReponseAnnee)
 def predire_annee(d: Profil):
     return S.predire_annee(d.salaire, d.profil, d.enfants, d.ville, d.loge_famille)
 
 
-@app.post("/analyser", summary="Comparer les dépenses réelles au conseil et aux budgets")
+@app.post("/analyser", summary="Comparer les dépenses réelles au conseil et aux budgets",
+          response_model=ReponseAnalyse, response_model_exclude_unset=True)
 def analyser(d: DemandeAnalyse):
     return S.analyser(d.salaire, d.profil, d.enfants, d.ville, d.loge_famille, d.mois,
                       d.depenses.model_dump(), d.budgets.model_dump() if d.budgets else None)
