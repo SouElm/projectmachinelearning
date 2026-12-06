@@ -22,9 +22,12 @@ export function pct(n: number): string {
   return `${n.toFixed(1).replace('.', ',')}${ESPACE}%`;
 }
 
-/** Probabilité (0 à 1) en % entier : 0.952 → « 95 % ». */
+/**
+ * Probabilité (0 à 1) en % entier, arrondie vers le bas : 0.952 → « 95 % ».
+ * Vers le bas pour rester cohérent avec le seuil d'alerte (≥ 0,5) : 0.495 donne « 49 % », jamais « 50 % » sans alerte.
+ */
 export function probabilite(p: number): string {
-  return `${Math.round(p * 100)}${ESPACE}%`;
+  return `${Math.floor(Math.round(p * 1000) / 10)}${ESPACE}%`;
 }
 
 /** Saisie utilisateur → nombre (accepte « 6 000 », « 6000,5 »). Renvoie null si vide ou invalide. */

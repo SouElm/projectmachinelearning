@@ -7,7 +7,7 @@ import { messageErreur } from '../src/api/erreurs';
 import type { Budgets, Categorie, CategorieDepense, Depenses, ReponseAnalyse } from '../src/api/types';
 import { useApp } from '../src/etat/ContexteApp';
 import { useRequete } from '../src/etat/useRequete';
-import { dh, lireNombre, nombre, pct, pctSimple } from '../src/format';
+import { dh, lireNombre, nombre, pct, pctSimple, probabilite } from '../src/format';
 import { libelleCategorie, nomMois } from '../src/libelles';
 import { stockage, type Saisie } from '../src/stockage';
 import {
@@ -233,7 +233,7 @@ export default function EcranDepenses() {
             <Indicateur
               libelle="Budgets dépassés"
               valeur={nombre(analyse.detail.filter((l) => l.budget_depasse).length)}
-              detail={`Risque prévu pour ce mois : ${Math.round(analyse.probabilite_risque_prevue * 100)} %`}
+              detail={`Risque prévu pour ce mois : ${probabilite(analyse.probabilite_risque_prevue)}`}
             />
           </LigneIndicateurs>
 
