@@ -1,0 +1,29 @@
+{
+  "statut": "ok",
+  "modele_repartition": "SVM (SVR)",
+  "modele_risque": "Forêt aléatoire",
+  "nombre_profils": 4,
+  "villes": [
+    "Agadir",
+    "Autre",
+    "Casablanca",
+    "Fes",
+    "Marrakech",
+    "Meknes",
+    "Oujda",
+    "Rabat",
+    "Tanger"
+  ],
+  "categories": [
+    "alimentation",
+    "logement",
+    "transport",
+    "ecole",
+    "sante",
+    "communication",
+    "shopping",
+    "epargne",
+    "autres"
+  ],
+  "seuil_risque_pct": 5.0
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "id": 0,
+    "nom": "Jeunes à petit budget",
+    "description": "Surtout des étudiants à petit revenu : transport, téléphone et shopping pèsent plus que la moyenne.",
+    "personnes": 41,
+    "salaire_median_dh": 1750.0,
+    "part_etudiants": 0.73,
+    "part_loge_famille": 0.63,
+    "taux_mois_a_risque": 0.46,
+    "parts_moyennes_pct": {
+      "alimentation": 33.2,
+      "logement": 8.6,
+      "transport": 11.3,
+      "ecole": 5.0,
+      "sante": 6.9,
+      "communication": 5.8,
+      "shopping": 12.1,
+      "epargne": 7.3,
+      "autres": 9.9
+    }
+  },
+  {
+    "id": 1,
+    "nom": "Locataires au budget serré",
+    "description": "Le loyer et l'alimentation absorbent l'essentiel du revenu ; il reste très peu pour épargner.",
+    "personnes": 110,
+    "salaire_median_dh": 5100.0,
+    "part_etudiants": 0.27,
+    "part_loge_famille": 0.0,
+    "taux_mois_a_risque": 0.84,
+    "parts_moyennes_pct": {
+      "alimentation": 33.5,
+      "logement": 38.0,
+      "transport": 6.6,
+      "ecole": 3.0,
+      "sante": 4.1,
+      "communication": 2.8,
+      "shopping": 5.8,
+      "epargne": 1.8,
+      "autres": 4.5
+    }
+  },
+  {
+    "id": 2,
+    "nom": "Épargnants sans loyer",
+    "description": "Pas ou peu de loyer (famille ou propriétaire) : une vraie capacité d'épargne et plus de loisirs.",
+    "personnes": 31,
+    "salaire_median_dh": 6200.0,
+    "part_etudiants": 0.52,
+    "part_loge_famille": 0.68,
+    "taux_mois_a_risque": 0.04,
+    "parts_moyennes_pct": {
+      "alimentation": 18.9,
+      "logement": 6.6,
+      "transport": 6.6,
+      "ecole": 3.4,
+      "sante": 3.8,
+      "communication": 2.5,
+      "shopping": 14.2,
+      "epargne": 29.3,
+      "autres": 14.6
+    }
+  },
+  {
+    "id": 3,
+    "nom": "Familles à forte dépense scolaire",
+    "description": "Enfants scolarisés dans le privé ou études supérieures privées : l'école pèse lourd et l'épargne reste limitée.",
+    "personnes": 18,
+    "salaire_median_dh": 9750.0,
+    "part_etudiants": 0.28,
+    "part_loge_famille": 0.06,
+    "taux_mois_a_risque": 0.62,
+    "parts_moyennes_pct": {
+      "alimentation": 21.4,
+      "logement": 18.5,
+      "transport": 5.6,
+      "ecole": 28.7,
+      "sante": 2.9,
+      "communication": 1.5,
+      "shopping": 6.9,
+      "epargne": 7.5,
+      "autres": 7.0
+    }
+  }
+]

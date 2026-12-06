@@ -1,0 +1,135 @@
+{
+  "mois": 5,
+  "nom_mois": "mai",
+  "evenement": "Aïd al-Adha (27 mai)",
+  "total_depenses_dh": 5500,
+  "epargne_reelle_dh": 500,
+  "epargne_reelle_pct": 8.3,
+  "depassement_salaire": false,
+  "mois_a_risque_reel": false,
+  "probabilite_risque_prevue": 0.952,
+  "groupe_selon_depenses": {
+    "id": 1,
+    "nom": "Locataires au budget serré",
+    "description": "Le loyer et l'alimentation absorbent l'essentiel du revenu ; il reste très peu pour épargner.",
+    "taux_mois_a_risque": 0.84,
+    "parts_moyennes_pct": {
+      "alimentation": 33.5,
+      "logement": 38.0,
+      "transport": 6.6,
+      "ecole": 3.0,
+      "sante": 4.1,
+      "communication": 2.8,
+      "shopping": 5.8,
+      "epargne": 1.8,
+      "autres": 4.5
+    },
+    "source": "dépenses réelles saisies"
+  },
+  "groupe_selon_profil": {
+    "id": 1,
+    "nom": "Locataires au budget serré",
+    "description": "Le loyer et l'alimentation absorbent l'essentiel du revenu ; il reste très peu pour épargner.",
+    "taux_mois_a_risque": 0.84,
+    "parts_moyennes_pct": {
+      "alimentation": 33.5,
+      "logement": 38.0,
+      "transport": 6.6,
+      "ecole": 3.0,
+      "sante": 4.1,
+      "communication": 2.8,
+      "shopping": 5.8,
+      "epargne": 1.8,
+      "autres": 4.5
+    },
+    "source": "parts annuelles prédites"
+  },
+  "detail": [
+    {
+      "categorie": "alimentation",
+      "libelle": "Alimentation",
+      "reel_dh": 2000,
+      "conseille_dh": 3594,
+      "ecart_dh": -1594,
+      "reel_pct": 33.3,
+      "conseille_pct": 59.9,
+      "budget_dh": 1800,
+      "budget_depasse": true
+    },
+    {
+      "categorie": "logement",
+      "libelle": "Logement",
+      "reel_dh": 1800,
+      "conseille_dh": 1092,
+      "ecart_dh": 708,
+      "reel_pct": 30.0,
+      "conseille_pct": 18.2
+    },
+    {
+      "categorie": "transport",
+      "libelle": "Transport",
+      "reel_dh": 400,
+      "conseille_dh": 372,
+      "ecart_dh": 28,
+      "reel_pct": 6.7,
+      "conseille_pct": 6.2
+    },
+    {
+      "categorie": "ecole",
+      "libelle": "École",
+      "reel_dh": 300,
+      "conseille_dh": 114,
+      "ecart_dh": 186,
+      "reel_pct": 5.0,
+      "conseille_pct": 1.9
+    },
+    {
+      "categorie": "sante",
+      "libelle": "Santé",
+      "reel_dh": 200,
+      "conseille_dh": 180,
+      "ecart_dh": 20,
+      "reel_pct": 3.3,
+      "conseille_pct": 3.0
+    },
+    {
+      "categorie": "communication",
+      "libelle": "Communication",
+      "reel_dh": 150,
+      "conseille_dh": 150,
+      "ecart_dh": 0,
+      "reel_pct": 2.5,
+      "conseille_pct": 2.5
+    },
+    {
+      "categorie": "shopping",
+      "libelle": "Shopping",
+      "reel_dh": 400,
+      "conseille_dh": 342,
+      "ecart_dh": 58,
+      "reel_pct": 6.7,
+      "conseille_pct": 5.7
+    },
+    {
+      "categorie": "epargne",
+      "libelle": "Épargne",
+      "reel_dh": 500,
+      "conseille_dh": 0,
+      "ecart_dh": 500,
+      "reel_pct": 8.3,
+      "conseille_pct": 0.0,
+      "budget_dh": 600,
+      "budget_depasse": false,
+      "objectif_epargne_atteint": false
+    },
+    {
+      "categorie": "autres",
+      "libelle": "Autres",
+      "reel_dh": 250,
+      "conseille_dh": 156,
+      "ecart_dh": 94,
+      "reel_pct": 4.2,
+      "conseille_pct": 2.6
+    }
+  ]
+}

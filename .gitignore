@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node / Expo
+node_modules/
+.expo/
+mobile/dist/
+mobile/web-build/
+
+# Données personnelles locales
+application/donnees_utilisateur/
+
+# Divers
+.DS_Store
+Thumbs.db

@@ -1,0 +1,63 @@
+{
+  "date_entrainement": "2026-12-06T14:31:36",
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.0",
+    "numpy": "2.5.4"
+  },
+  "modele_repartition": {
+    "algorithme": "SVM (SVR)",
+    "hyperparametres": "{'C': 30, 'epsilon': 0.5, 'gamma': 0.05}",
+    "test": {
+      "MAE": 3.679308471561286,
+      "RMSE": 7.242306421627129,
+      "R²": 0.45410799079032227,
+      "écart total en DH par mois": 3246.599661540464
+    },
+    "test_reel": {
+      "MAE": 8.460080334435624,
+      "RMSE": 12.642095352869365,
+      "R²": 0.015251190745445195,
+      "écart total en DH par mois": 5919.084418300957
+    }
+  },
+  "modele_risque": {
+    "algorithme": "Forêt aléatoire",
+    "hyperparametres": "{'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 3}",
+    "test": {
+      "exactitude": 0.8016666666666666,
+      "précision": 0.8421052631578947,
+      "rappel": 0.8080808080808081,
+      "F1": 0.8247422680412371,
+      "AUC": 0.8761964531195301
+    },
+    "test_reel": {
+      "exactitude": 0.5434782608695652,
+      "précision": 0.5753424657534246,
+      "rappel": 0.5675675675675675,
+      "F1": 0.5714285714285714,
+      "AUC": 0.5800253378378379
+    }
+  },
+  "entrees": [
+    "salaire",
+    "profil",
+    "enfants",
+    "ville",
+    "loge_famille",
+    "mois_num"
+  ],
+  "sorties_repartition": [
+    "pct_alimentation",
+    "pct_logement",
+    "pct_transport",
+    "pct_ecole",
+    "pct_sante",
+    "pct_communication",
+    "pct_shopping",
+    "pct_epargne",
+    "pct_autres"
+  ],
+  "seuil_risque_pct": 5.0,
+  "entraine_sur": "train + validation (200 personnes simulées)"
+}

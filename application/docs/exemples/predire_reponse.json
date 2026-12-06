@@ -1,0 +1,48 @@
+{
+  "mois": 5,
+  "nom_mois": "mai",
+  "evenement": "Aïd al-Adha (27 mai)",
+  "parts_pct": {
+    "alimentation": 59.9,
+    "logement": 18.2,
+    "transport": 6.2,
+    "ecole": 1.9,
+    "sante": 3.0,
+    "communication": 2.5,
+    "shopping": 5.7,
+    "epargne": 0.0,
+    "autres": 2.6
+  },
+  "montants_dh": {
+    "alimentation": 3594,
+    "logement": 1092,
+    "transport": 372,
+    "ecole": 114,
+    "sante": 180,
+    "communication": 150,
+    "shopping": 342,
+    "epargne": 0,
+    "autres": 156
+  },
+  "probabilite_risque": 0.952,
+  "alerte_epargne": true,
+  "ville_reconnue": true,
+  "groupe": {
+    "id": 1,
+    "nom": "Locataires au budget serré",
+    "description": "Le loyer et l'alimentation absorbent l'essentiel du revenu ; il reste très peu pour épargner.",
+    "taux_mois_a_risque": 0.84,
+    "parts_moyennes_pct": {
+      "alimentation": 33.5,
+      "logement": 38.0,
+      "transport": 6.6,
+      "ecole": 3.0,
+      "sante": 4.1,
+      "communication": 2.8,
+      "shopping": 5.8,
+      "epargne": 1.8,
+      "autres": 4.5
+    },
+    "source": "parts annuelles prédites"
+  }
+}

@@ -1,0 +1,371 @@
+{
+  "ville_reconnue": true,
+  "groupe": {
+    "id": 1,
+    "nom": "Locataires au budget serré",
+    "description": "Le loyer et l'alimentation absorbent l'essentiel du revenu ; il reste très peu pour épargner.",
+    "taux_mois_a_risque": 0.84,
+    "parts_moyennes_pct": {
+      "alimentation": 33.5,
+      "logement": 38.0,
+      "transport": 6.6,
+      "ecole": 3.0,
+      "sante": 4.1,
+      "communication": 2.8,
+      "shopping": 5.8,
+      "epargne": 1.8,
+      "autres": 4.5
+    },
+    "source": "parts annuelles prédites"
+  },
+  "mois": [
+    {
+      "mois": 1,
+      "nom_mois": "janvier",
+      "evenement": null,
+      "parts_pct": {
+        "alimentation": 37.6,
+        "logement": 34.7,
+        "transport": 8.0,
+        "ecole": 3.6,
+        "sante": 4.8,
+        "communication": 3.2,
+        "shopping": 5.4,
+        "epargne": 0.3,
+        "autres": 2.5
+      },
+      "montants_dh": {
+        "alimentation": 2256,
+        "logement": 2082,
+        "transport": 480,
+        "ecole": 216,
+        "sante": 288,
+        "communication": 192,
+        "shopping": 324,
+        "epargne": 18,
+        "autres": 150
+      },
+      "probabilite_risque": 0.91,
+      "alerte_epargne": true
+    },
+    {
+      "mois": 2,
+      "nom_mois": "février",
+      "evenement": "Début du Ramadan (19 février)",
+      "parts_pct": {
+        "alimentation": 39.9,
+        "logement": 31.7,
+        "transport": 7.3,
+        "ecole": 3.1,
+        "sante": 4.6,
+        "communication": 3.2,
+        "shopping": 5.6,
+        "epargne": 0.7,
+        "autres": 3.8
+      },
+      "montants_dh": {
+        "alimentation": 2394,
+        "logement": 1902,
+        "transport": 438,
+        "ecole": 186,
+        "sante": 276,
+        "communication": 192,
+        "shopping": 336,
+        "epargne": 42,
+        "autres": 228
+      },
+      "probabilite_risque": 0.827,
+      "alerte_epargne": true
+    },
+    {
+      "mois": 3,
+      "nom_mois": "mars",
+      "evenement": "Fin du Ramadan et Aïd al-Fitr (21 mars)",
+      "parts_pct": {
+        "alimentation": 40.2,
+        "logement": 23.8,
+        "transport": 7.7,
+        "ecole": 2.7,
+        "sante": 4.4,
+        "communication": 3.0,
+        "shopping": 12.3,
+        "epargne": 0.1,
+        "autres": 5.9
+      },
+      "montants_dh": {
+        "alimentation": 2412,
+        "logement": 1428,
+        "transport": 462,
+        "ecole": 162,
+        "sante": 264,
+        "communication": 180,
+        "shopping": 738,
+        "epargne": 6,
+        "autres": 354
+      },
+      "probabilite_risque": 0.916,
+      "alerte_epargne": true
+    },
+    {
+      "mois": 4,
+      "nom_mois": "avril",
+      "evenement": null,
+      "parts_pct": {
+        "alimentation": 37.9,
+        "logement": 34.2,
+        "transport": 7.7,
+        "ecole": 3.1,
+        "sante": 4.9,
+        "communication": 3.3,
+        "shopping": 5.5,
+        "epargne": 0.9,
+        "autres": 2.5
+      },
+      "montants_dh": {
+        "alimentation": 2274,
+        "logement": 2052,
+        "transport": 462,
+        "ecole": 186,
+        "sante": 294,
+        "communication": 198,
+        "shopping": 330,
+        "epargne": 54,
+        "autres": 150
+      },
+      "probabilite_risque": 0.801,
+      "alerte_epargne": true
+    },
+    {
+      "mois": 5,
+      "nom_mois": "mai",
+      "evenement": "Aïd al-Adha (27 mai)",
+      "parts_pct": {
+        "alimentation": 59.9,
+        "logement": 18.2,
+        "transport": 6.2,
+        "ecole": 1.9,
+        "sante": 3.0,
+        "communication": 2.5,
+        "shopping": 5.7,
+        "epargne": 0.0,
+        "autres": 2.6
+      },
+      "montants_dh": {
+        "alimentation": 3594,
+        "logement": 1092,
+        "transport": 372,
+        "ecole": 114,
+        "sante": 180,
+        "communication": 150,
+        "shopping": 342,
+        "epargne": 0,
+        "autres": 156
+      },
+      "probabilite_risque": 0.952,
+      "alerte_epargne": true
+    },
+    {
+      "mois": 6,
+      "nom_mois": "juin",
+      "evenement": null,
+      "parts_pct": {
+        "alimentation": 37.9,
+        "logement": 34.3,
+        "transport": 7.5,
+        "ecole": 3.2,
+        "sante": 4.9,
+        "communication": 3.2,
+        "shopping": 5.6,
+        "epargne": 1.1,
+        "autres": 2.3
+      },
+      "montants_dh": {
+        "alimentation": 2274,
+        "logement": 2058,
+        "transport": 450,
+        "ecole": 192,
+        "sante": 294,
+        "communication": 192,
+        "shopping": 336,
+        "epargne": 66,
+        "autres": 138
+      },
+      "probabilite_risque": 0.906,
+      "alerte_epargne": true
+    },
+    {
+      "mois": 7,
+      "nom_mois": "juillet",
+      "evenement": "Été (vacances)",
+      "parts_pct": {
+        "alimentation": 37.3,
+        "logement": 33.5,
+        "transport": 8.6,
+        "ecole": 0.3,
+        "sante": 4.6,
+        "communication": 3.1,
+        "shopping": 6.2,
+        "epargne": 1.2,
+        "autres": 5.2
+      },
+      "montants_dh": {
+        "alimentation": 2238,
+        "logement": 2010,
+        "transport": 516,
+        "ecole": 18,
+        "sante": 276,
+        "communication": 186,
+        "shopping": 372,
+        "epargne": 72,
+        "autres": 312
+      },
+      "probabilite_risque": 0.891,
+      "alerte_epargne": true
+    },
+    {
+      "mois": 8,
+      "nom_mois": "août",
+      "evenement": "Été (vacances)",
+      "parts_pct": {
+        "alimentation": 37.3,
+        "logement": 33.8,
+        "transport": 8.3,
+        "ecole": 0.4,
+        "sante": 4.6,
+        "communication": 3.1,
+        "shopping": 6.4,
+        "epargne": 1.2,
+        "autres": 5.0
+      },
+      "montants_dh": {
+        "alimentation": 2238,
+        "logement": 2028,
+        "transport": 498,
+        "ecole": 24,
+        "sante": 276,
+        "communication": 186,
+        "shopping": 384,
+        "epargne": 72,
+        "autres": 300
+      },
+      "probabilite_risque": 0.861,
+      "alerte_epargne": true
+    },
+    {
+      "mois": 9,
+      "nom_mois": "septembre",
+      "evenement": "Rentrée scolaire",
+      "parts_pct": {
+        "alimentation": 33.3,
+        "logement": 24.8,
+        "transport": 7.1,
+        "ecole": 14.6,
+        "sante": 4.2,
+        "communication": 3.2,
+        "shopping": 9.3,
+        "epargne": 0.0,
+        "autres": 3.6
+      },
+      "montants_dh": {
+        "alimentation": 1998,
+        "logement": 1488,
+        "transport": 426,
+        "ecole": 876,
+        "sante": 252,
+        "communication": 192,
+        "shopping": 558,
+        "epargne": 0,
+        "autres": 216
+      },
+      "probabilite_risque": 0.94,
+      "alerte_epargne": true
+    },
+    {
+      "mois": 10,
+      "nom_mois": "octobre",
+      "evenement": null,
+      "parts_pct": {
+        "alimentation": 37.1,
+        "logement": 34.8,
+        "transport": 7.7,
+        "ecole": 3.5,
+        "sante": 4.7,
+        "communication": 3.4,
+        "shopping": 5.6,
+        "epargne": 0.7,
+        "autres": 2.4
+      },
+      "montants_dh": {
+        "alimentation": 2226,
+        "logement": 2088,
+        "transport": 462,
+        "ecole": 210,
+        "sante": 282,
+        "communication": 204,
+        "shopping": 336,
+        "epargne": 42,
+        "autres": 144
+      },
+      "probabilite_risque": 0.923,
+      "alerte_epargne": true
+    },
+    {
+      "mois": 11,
+      "nom_mois": "novembre",
+      "evenement": null,
+      "parts_pct": {
+        "alimentation": 37.6,
+        "logement": 34.6,
+        "transport": 8.1,
+        "ecole": 3.4,
+        "sante": 4.9,
+        "communication": 3.3,
+        "shopping": 5.2,
+        "epargne": 0.4,
+        "autres": 2.5
+      },
+      "montants_dh": {
+        "alimentation": 2256,
+        "logement": 2076,
+        "transport": 486,
+        "ecole": 204,
+        "sante": 294,
+        "communication": 198,
+        "shopping": 312,
+        "epargne": 24,
+        "autres": 150
+      },
+      "probabilite_risque": 0.922,
+      "alerte_epargne": true
+    },
+    {
+      "mois": 12,
+      "nom_mois": "décembre",
+      "evenement": null,
+      "parts_pct": {
+        "alimentation": 37.8,
+        "logement": 34.5,
+        "transport": 8.1,
+        "ecole": 3.5,
+        "sante": 4.9,
+        "communication": 3.2,
+        "shopping": 5.2,
+        "epargne": 0.2,
+        "autres": 2.5
+      },
+      "montants_dh": {
+        "alimentation": 2268,
+        "logement": 2070,
+        "transport": 486,
+        "ecole": 210,
+        "sante": 294,
+        "communication": 192,
+        "shopping": 312,
+        "epargne": 12,
+        "autres": 150
+      },
+      "probabilite_risque": 0.915,
+      "alerte_epargne": true
+    }
+  ]
+}
