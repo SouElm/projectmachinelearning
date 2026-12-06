@@ -124,7 +124,7 @@ export function Courbes({
 }) {
   const [largeur, setLargeur] = useState(0);
   const margeG = 52;
-  const margeD = 10;
+  const margeD = 18;
   const margeH = 10;
   const margeB = 26;
 
