@@ -75,3 +75,8 @@ export const stockage = {
 export function signatureProfil(p: ProfilUtilisateur): string {
   return JSON.stringify([p.salaire, p.profil, p.enfants, p.ville, p.loge_famille]);
 }
+
+/** Corps de /predire_annee (le profil sans le mois). */
+export function corpsProfil(p: ProfilUtilisateur) {
+  return { salaire: p.salaire, profil: p.profil, enfants: p.enfants, ville: p.ville, loge_famille: p.loge_famille };
+}

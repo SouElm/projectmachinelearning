@@ -34,3 +34,8 @@ export function lireNombre(texte: string): number | null {
   const n = Number(propre);
   return Number.isFinite(n) ? n : null;
 }
+
+/** Pourcentage sans décimale inutile : 5 → « 5 % », 7.5 → « 7,5 % ». */
+export function pctSimple(n: number): string {
+  return `${String(n).replace('.', ',')}${ESPACE}%`;
+}
