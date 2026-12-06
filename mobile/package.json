@@ -7,6 +7,7 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.34",
     "expo-status-bar": "~58.0.5",
@@ -20,6 +21,7 @@
     "react-native-web": "^0.21.4"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
@@ -30,7 +32,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "generer:api": "npx -y openapi-typescript@7.13.0 ../application/docs/openapi.json -o src/api/schema.d.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts",
+    "verifier": "tsx scripts/verifier-api.ts"
   },
   "private": true
 }

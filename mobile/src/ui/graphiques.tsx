@@ -173,7 +173,7 @@ export function Courbes({
                 strokeWidth={1.5}
               />
             ) : null}
-            {series.map((serie, k) => {
+            {series.map((serie) => {
               const pts = serie.valeurs
                 .map((v, i) => (v === null ? null : `${x(i)},${y(v)}`))
                 .filter((p): p is string => p !== null)

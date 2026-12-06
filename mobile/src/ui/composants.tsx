@@ -119,6 +119,9 @@ export function Chargement({ texte = 'Chargement…' }: { texte?: string }) {
 }
 
 export function ErreurAvecReessai({ message, onReessayer }: { message: string; onReessayer: () => void }) {
+  const { sante } = useApp();
+  // Inutile de répéter le bandeau « API injoignable » affiché en haut de l'écran.
+  if (sante.etat === 'erreur' && sante.message === message) return null;
   return (
     <Message type="danger" icone="alert-circle-outline" titre="La demande n'a pas abouti" texte={message}>
       <Bouton titre="Réessayer" icone="refresh" variante="secondaire" onPress={onReessayer} />
