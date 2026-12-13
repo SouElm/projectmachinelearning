@@ -50,9 +50,6 @@ export default function EcranCalendrier() {
 
   return (
     <Ecran onActualiser={recharger} actualisation={chargement && !!donnees}>
-      <Texte secondaire>
-        Effet du Ramadan, de l'Aïd, de la rentrée et de l'été sur votre budget. Touchez un mois pour voir son conseil détaillé.
-      </Texte>
       {erreur ? <ErreurAvecReessai message={erreur} onReessayer={recharger} /> : null}
       {!donnees && chargement ? <Chargement texte="Calcul des 12 mois…" /> : null}
 
@@ -102,7 +99,7 @@ export default function EcranCalendrier() {
             <Text style={s.note}>Cadre épais : mois choisi dans votre profil ({nomMois(profil.mois)}).</Text>
           </Carte>
 
-          <Carte titre="Postes qui varient le plus (DH par mois)" sousTitre="Montants typiques conseillés pour votre profil, mois par mois.">
+          <Carte titre="Postes qui varient le plus (DH par mois)">
             <Courbes
               etiquettes={MOIS_COURTS}
               formatY={(v) => (v >= 1000 ? `${(v / 1000).toString().replace('.', ',')}k` : String(v))}

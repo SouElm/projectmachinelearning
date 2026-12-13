@@ -90,7 +90,7 @@ export default function EcranConseil() {
             <Indicateur libelle="Probabilité de mois à risque" valeur={probabilite(c.probabilite_risque)} />
           </LigneIndicateurs>
 
-          <Carte titre="Répartition typique des profils comme le vôtre" sousTitre="Montant par mois et part du revenu, du plus grand au plus petit poste.">
+          <Carte titre="Répartition typique des profils comme le vôtre">
             <BarresHorizontales
               barres={[...categories]
                 .sort((a, b) => c.montants_dh[b] - c.montants_dh[a])

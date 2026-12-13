@@ -94,7 +94,6 @@ export default function EcranGroupe() {
           {c ? (
             <Carte
               titre="Votre conseil comparé à la moyenne du profil"
-              sousTitre={`Part du revenu en ${nomMois(profil.mois).toLowerCase()}, par catégorie.`}
             >
               <BarresAppariees
                 legendeA="Votre conseil"

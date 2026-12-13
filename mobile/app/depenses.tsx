@@ -160,10 +160,6 @@ export default function EcranDepenses() {
   return (
     <Ecran>
       <Titre>Dépenses réelles — {nomMois(mois)} 2026</Titre>
-      <Texte secondaire>
-        Saisissez vos dépenses du mois et, si vous voulez, un budget par catégorie. Épargne réelle = revenu − dépenses.
-        Pour un autre mois, changez le mois dans l'écran Profil.
-      </Texte>
 
       <Carte titre="Ma saisie (DH)">
         <View style={s.entete}>
@@ -260,7 +256,7 @@ export default function EcranDepenses() {
 
           <BudgetsDepasses analyse={analyse} />
 
-          <Carte titre="Réel contre conseillé" sousTitre="Conseillé = répartition typique des profils comme le vôtre pour ce mois.">
+          <Carte titre="Réel contre conseillé">
             <BarresAppariees
               legendeA="Réel"
               legendeB="Conseillé"

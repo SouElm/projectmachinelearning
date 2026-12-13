@@ -67,10 +67,9 @@ export default function EcranProfil() {
 
   return (
     <Ecran>
-      <Carte titre="Mon profil" sousTitre="Ces informations restent sur cet appareil.">
+      <Carte titre="Mon profil">
         <Champ
           libelle="Revenu mensuel total (DH)"
-          aide="Salaire + aides éventuelles (bourse, aide familiale)."
           erreur={tentative ? erreurSalaire : null}
           keyboardType="numeric"
           inputMode="decimal"
