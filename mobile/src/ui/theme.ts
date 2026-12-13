@@ -18,6 +18,8 @@ export const couleurs = {
   succes: '#11795a',
   infoFond: '#eaf2fd',
   info: '#1b5fae',
+  violet: '#6b3fa0',
+  violetFond: '#f2ecfa',
 };
 
 export const espace = { xs: 4, s: 8, m: 12, l: 16, xl: 24 };

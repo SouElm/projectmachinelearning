@@ -1,32 +1,36 @@
-/** Écran 1 — Profil : saisie enregistrée sur l'appareil, et adresse de l'API. */
+/** Étape 2 — Profil financier : uniquement les variables lues par les modèles, et le compte. */
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Switch, Text, View } from 'react-native';
 
-import { creerClientApi } from '../src/api/client';
-import { messageErreur } from '../src/api/erreurs';
-import { useApp } from '../src/etat/ContexteApp';
-import { lireNombre } from '../src/format';
-import { AUTRES_VILLES, libelleStatut, libelleVille, nomMois } from '../src/libelles';
+import { creerClientApi } from '../../src/api/client';
+import { messageErreur } from '../../src/api/erreurs';
+import { useApp } from '../../src/etat/ContexteApp';
+import { lireNombre } from '../../src/format';
+import { AUTRES_VILLES, libelleStatut, libelleVille } from '../../src/libelles';
 import {
   Bouton,
   Carte,
   Champ,
+  confirmer,
   Ecran,
   ListeDeroulante,
   Message,
   Pastilles,
   Texte,
   styles,
-} from '../src/ui/composants';
-import { couleurs } from '../src/ui/theme';
+} from '../../src/ui/composants';
+import { couleurs } from '../../src/ui/theme';
 
 const STATUTS = ['salarie', 'etudiant'] as const;
-const MOIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+/** Bornes acceptées par l'API (application/api.py). */
+const ENFANTS_MAX = 15;
 
 export default function EcranProfil() {
-  const { profil, enregistrerProfil, sante, adresse, adresseEstParDefaut, changerAdresse } = useApp();
+  const { profil, enregistrerProfil, sante, adresse, adresseEstParDefaut, changerAdresse, utilisateur, deconnecter, supprimerCompte } =
+    useApp();
   const router = useRouter();
+  const premiereSaisie = !profil;
 
   const [salaire, setSalaire] = useState(profil ? String(profil.salaire) : '');
   const [statut, setStatut] = useState<(typeof STATUTS)[number]>(profil?.profil ?? 'salarie');
@@ -34,7 +38,6 @@ export default function EcranProfil() {
   const [ville, setVille] = useState(profil?.ville ?? '');
   const [villePrecise, setVillePrecise] = useState<string | null>(profil?.ville_precise ?? null);
   const [logeFamille, setLogeFamille] = useState(profil?.loge_famille ?? false);
-  const [mois, setMois] = useState<number>(profil?.mois ?? new Date().getMonth() + 1);
   const [tentative, setTentative] = useState(false);
   const [enregistre, setEnregistre] = useState(false);
 
@@ -45,7 +48,11 @@ export default function EcranProfil() {
   const erreurSalaire =
     salaireNb === null ? 'Saisissez votre revenu mensuel en DH.' : salaireNb <= 0 ? 'Le revenu doit être positif.' : null;
   const erreurEnfants =
-    enfantsNb === null || !Number.isInteger(enfantsNb) || enfantsNb < 0 ? "Saisissez un nombre entier (0 si aucun)." : null;
+    enfantsNb === null || !Number.isInteger(enfantsNb) || enfantsNb < 0
+      ? 'Saisissez un nombre entier (0 si aucun).'
+      : enfantsNb > ENFANTS_MAX
+        ? `${ENFANTS_MAX} au maximum.`
+        : null;
   const erreurVille = !ville
     ? 'Choisissez une ville.'
     : ville === 'Autre' && !villePrecise
@@ -54,7 +61,7 @@ export default function EcranProfil() {
   const valide = !erreurSalaire && !erreurEnfants && !erreurVille;
 
   // Toute modification efface le message « Profil enregistré ».
-  useEffect(() => setEnregistre(false), [salaire, statut, enfants, ville, villePrecise, logeFamille, mois]);
+  useEffect(() => setEnregistre(false), [salaire, statut, enfants, ville, villePrecise, logeFamille]);
 
   async function enregistrer() {
     setTentative(true);
@@ -66,17 +73,27 @@ export default function EcranProfil() {
       ville,
       ...(ville === 'Autre' && villePrecise ? { ville_precise: villePrecise } : {}),
       loge_famille: logeFamille,
-      mois,
     });
     setEnregistre(true);
-    router.navigate('/conseil');
+    // Première fois : on enchaîne sur l'étape suivante du parcours, la saisie des dépenses.
+    if (premiereSaisie) router.replace('/depenses');
   }
 
   return (
     <Ecran>
-      <Carte titre="Mon profil">
+      {premiereSaisie ? (
+        <Message
+          type="info"
+          icone="person-outline"
+          titre={`Bienvenue${utilisateur ? `, ${utilisateur.nom.split(' ')[0]}` : ''}`}
+          texte="Renseignez votre profil financier : ce sont les informations utilisées par les modèles pour estimer votre budget."
+        />
+      ) : null}
+
+      <Carte titre="Profil financier">
         <Champ
           libelle="Revenu mensuel total (DH)"
+          aide="Salaire et aides éventuelles (bourse, aide familiale)."
           erreur={tentative ? erreurSalaire : null}
           keyboardType="numeric"
           inputMode="decimal"
@@ -88,15 +105,6 @@ export default function EcranProfil() {
         <Text style={styles.libelle}>Statut</Text>
         <Pastilles options={STATUTS} valeur={statut} onChange={setStatut} libelle={libelleStatut} />
 
-        <Champ
-          libelle="Enfants à charge"
-          erreur={tentative ? erreurEnfants : null}
-          keyboardType="number-pad"
-          inputMode="numeric"
-          value={enfants}
-          onChangeText={setEnfants}
-        />
-
         <Text style={styles.libelle}>Ville</Text>
         {villes.length > 0 ? (
           <Pastilles options={villes} valeur={ville} onChange={setVille} libelle={libelleVille} />
@@ -107,8 +115,18 @@ export default function EcranProfil() {
           <ListeDeroulante options={AUTRES_VILLES} valeur={villePrecise} onChange={setVillePrecise} invite="Choisissez votre ville" />
         ) : null}
         {tentative && erreurVille ? <Text style={styles.erreurChamp}>{erreurVille}</Text> : null}
+      </Carte>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 8 }}>
+      <Carte titre="Situation familiale">
+        <Champ
+          libelle="Enfants à charge"
+          erreur={tentative ? erreurEnfants : null}
+          keyboardType="number-pad"
+          inputMode="numeric"
+          value={enfants}
+          onChangeText={setEnfants}
+        />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 4 }}>
           <Text style={[styles.texte, { flex: 1 }]}>Je vis chez ma famille (pas de loyer)</Text>
           <Switch
             value={logeFamille}
@@ -117,16 +135,44 @@ export default function EcranProfil() {
             accessibilityLabel="Je vis chez ma famille (pas de loyer)"
           />
         </View>
-
-        <Text style={styles.libelle}>Mois</Text>
-        <Pastilles options={MOIS} valeur={mois} onChange={setMois} libelle={(m) => nomMois(m)} />
-
-        {tentative && !valide ? (
-          <Message type="danger" icone="alert-circle-outline" titre="Profil incomplet" texte="Corrigez les champs signalés." />
-        ) : null}
-        {enregistre ? <Message type="succes" icone="checkmark-circle-outline" titre="Profil enregistré sur cet appareil" /> : null}
-        <Bouton titre="Enregistrer et voir le conseil" icone="save-outline" onPress={enregistrer} />
       </Carte>
+
+      {tentative && !valide ? (
+        <Message type="danger" icone="alert-circle-outline" titre="Profil incomplet" texte="Corrigez les champs signalés." />
+      ) : null}
+      {enregistre && !premiereSaisie ? (
+        <Message type="succes" icone="checkmark-circle-outline" titre="Profil enregistré">
+          <Bouton titre="Voir le tableau de bord" icone="grid-outline" variante="secondaire" onPress={() => router.navigate('/tableau-de-bord')} />
+        </Message>
+      ) : null}
+      <Bouton
+        titre={premiereSaisie ? 'Enregistrer et saisir mes dépenses' : 'Enregistrer le profil'}
+        icone="save-outline"
+        onPress={enregistrer}
+      />
+
+      {utilisateur ? (
+        <Carte titre="Mon compte">
+          <Text style={styles.texte}>{utilisateur.nom}</Text>
+          <Text style={[styles.texte, { color: couleurs.texteSecondaire }]}>{utilisateur.email}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <Bouton
+              titre="Se déconnecter"
+              icone="log-out-outline"
+              variante="secondaire"
+              onPress={deconnecter /* la disposition des onglets renvoie alors vers la connexion */}
+            />
+            <Bouton
+              titre="Supprimer mon compte"
+              icone="trash-outline"
+              variante="danger"
+              onPress={() =>
+                confirmer('Supprimer mon compte', 'Le compte, le profil et toutes les dépenses enregistrées sur cet appareil seront supprimés.', supprimerCompte)
+              }
+            />
+          </View>
+        </Carte>
+      ) : null}
 
       {/* Réglage technique utile seulement sur téléphone : masqué sur le site. */}
       {Platform.OS === 'web' ? null : <ReglageAdresse adresse={adresse} parDefaut={adresseEstParDefaut} onChanger={changerAdresse} />}

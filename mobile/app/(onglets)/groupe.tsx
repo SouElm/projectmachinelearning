@@ -1,12 +1,16 @@
-/** Écran 5 — Mon profil (K-Means) : /predire (groupe estimé), /analyser (groupe selon les dépenses), /profils. */
+/**
+ * Étape 7 — Profil de dépense (K-Means, 4 groupes).
+ * Réel : groupe calculé sur les dépenses saisies du mois (/analyser), le plus fiable.
+ * Estimation : groupe calculé sur la répartition annuelle estimée par le modèle (/predire).
+ */
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { Categorie } from '../src/api/types';
-import { useApp } from '../src/etat/ContexteApp';
-import { useRequete } from '../src/etat/useRequete';
-import { dh, nombre, pct } from '../src/format';
-import { libelleCategorie, nomMois } from '../src/libelles';
+import { useApp } from '../../src/etat/ContexteApp';
+import { useRequete } from '../../src/etat/useRequete';
+import { dh, nombre, pct } from '../../src/format';
+import { CATEGORIES, libelleCategorie, nomMois } from '../../src/libelles';
+import { corpsProfil } from '../../src/stockage';
 import {
   Bouton,
   Carte,
@@ -17,27 +21,27 @@ import {
   LigneIndicateurs,
   Message,
   ProfilRequis,
+  SelecteurMois,
   Texte,
   styles as st,
-} from '../src/ui/composants';
-import { BarresAppariees } from '../src/ui/graphiques';
-import { couleurs } from '../src/ui/theme';
+} from '../../src/ui/composants';
+import { BarresAppariees } from '../../src/ui/graphiques';
+import { couleurs } from '../../src/ui/theme';
 
 const tauxPct = (t: number) => `${Math.round(t * 100)} %`;
 
 export default function EcranGroupe() {
-  const { profil, api, sante, analyseCourante } = useApp();
+  const { profil, api, mois, moisEnregistres, analyseDuMois } = useApp();
   const router = useRouter();
-  const conseil = useRequete(profil ? () => api.predire(profil) : null, [api, profil]);
+  const conseil = useRequete(profil ? () => api.predire({ ...corpsProfil(profil), mois }) : null, [api, profil, mois]);
   const fiches = useRequete(() => api.profils(), [api]);
 
   if (!profil) return <ProfilRequis />;
 
   const c = conseil.donnees;
-  const selonDepenses = analyseCourante?.reponse.groupe_selon_depenses ?? null;
+  const selonDepenses = analyseDuMois(mois)?.groupe_selon_depenses ?? null;
   // Dès que des dépenses sont saisies, le groupe calculé sur ces dépenses est le plus fiable (HANDOFF §4.5).
   const groupe = selonDepenses ?? c?.groupe ?? null;
-  const categories = (sante.etat === 'ok' ? sante.donnees.categories : c ? Object.keys(c.parts_pct) : []) as Categorie[];
   const ficheScolaire = fiches.donnees?.find((f) => /scolaire/i.test(f.nom));
 
   function recharger() {
@@ -47,18 +51,19 @@ export default function EcranGroupe() {
 
   return (
     <Ecran onActualiser={recharger} actualisation={conseil.chargement && !!c}>
+      <SelecteurMois marques={Object.keys(moisEnregistres).map(Number)} />
       {conseil.erreur ? <ErreurAvecReessai message={conseil.erreur} onReessayer={recharger} /> : null}
       {!groupe && conseil.chargement ? <Chargement /> : null}
 
       {groupe ? (
         <>
-          <Carte titre={`Votre budget ressemble au profil : ${groupe.nom}`}>
+          <Carte titre={`Votre budget ressemble au profil : ${groupe.nom}`} nature={selonDepenses ? 'reel' : 'estimation'}>
             <Text style={st.texte}>{groupe.description}</Text>
             <View style={[s.source, { backgroundColor: selonDepenses ? couleurs.succesFond : couleurs.infoFond }]}>
               <Text style={{ color: selonDepenses ? couleurs.succes : couleurs.info, fontSize: 13 }}>
                 {selonDepenses
-                  ? `✓ D'après vos dépenses réelles de ${nomMois(profil.mois).toLowerCase()}. C'est l'estimation la plus fiable.`
-                  : `ⓘ Estimé à partir de votre profil. Saisissez vos dépenses pour une estimation plus fiable.`}
+                  ? `✓ D'après vos dépenses réelles de ${nomMois(mois).toLowerCase()} : c'est le résultat le plus fiable.`
+                  : `ⓘ Estimé à partir de la répartition prédite pour votre profil. Saisissez vos dépenses de ${nomMois(mois).toLowerCase()} pour un résultat plus fiable.`}
               </Text>
             </View>
             {!selonDepenses ? (
@@ -70,8 +75,8 @@ export default function EcranGroupe() {
             <Message
               type="info"
               icone="swap-horizontal-outline"
-              titre="Différent de l'estimation sur le profil"
-              texte={`D'après votre profil seul, vous seriez plutôt dans « ${c.groupe.nom} ». Vos dépenses réelles placent votre budget dans « ${selonDepenses.nom} ».`}
+              titre="Différent du profil estimé"
+              texte={`D'après la répartition estimée, vous seriez plutôt dans « ${c.groupe.nom} ». Vos dépenses réelles placent votre budget dans « ${selonDepenses.nom} ».`}
             />
           ) : null}
           {!selonDepenses && ficheScolaire ? (
@@ -92,15 +97,13 @@ export default function EcranGroupe() {
           </LigneIndicateurs>
 
           {c ? (
-            <Carte
-              titre="Votre conseil comparé à la moyenne du profil"
-            >
+            <Carte titre="Répartition estimée comparée à la moyenne du profil" nature="estimation">
               <BarresAppariees
-                legendeA="Votre conseil"
+                legendeA="Votre estimation"
                 legendeB="Moyenne du profil"
                 couleurA={couleurs.bleu}
                 couleurB={couleurs.gris}
-                paires={categories.map((k) => ({
+                paires={CATEGORIES.map((k) => ({
                   cle: k,
                   libelle: libelleCategorie(k),
                   a: c.parts_pct[k],

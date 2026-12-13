@@ -1,7 +1,7 @@
 /** Composants d'interface communs aux écrans. */
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -13,6 +13,7 @@ import {
   Text,
   TextInput,
   View,
+  type ScrollViewInstance,
   type TextInputProps,
 } from 'react-native';
 
@@ -55,9 +56,43 @@ export function BandeauApi() {
   );
 }
 
-export function Carte({ titre, sousTitre, children }: { titre?: string; sousTitre?: string; children: ReactNode }) {
+/**
+ * Nature d'une information, affichée sur chaque carte pour ne jamais confondre :
+ * dépenses réellement saisies, estimations des modèles et recommandations.
+ */
+export type Nature = 'reel' | 'estimation' | 'comparaison' | 'recommandation';
+
+const NATURES: Record<Nature, { libelle: string; icone: NomIcone; couleur: string; fond: string }> = {
+  reel: { libelle: 'Réel · vos dépenses saisies', icone: 'create-outline', couleur: couleurs.succes, fond: couleurs.succesFond },
+  estimation: { libelle: 'Estimation du modèle', icone: 'analytics-outline', couleur: couleurs.info, fond: couleurs.infoFond },
+  comparaison: { libelle: 'Réel comparé à l’estimation', icone: 'git-compare-outline', couleur: couleurs.violet, fond: couleurs.violetFond },
+  recommandation: { libelle: 'Recommandation', icone: 'bulb-outline', couleur: couleurs.alerte, fond: couleurs.alerteFond },
+};
+
+export function Etiquette({ nature, texte }: { nature: Nature; texte?: string }) {
+  const n = NATURES[nature];
+  return (
+    <View style={[styles.etiquette, { backgroundColor: n.fond }]}>
+      <Ionicons name={n.icone} size={12} color={n.couleur} />
+      <Text style={[styles.texteEtiquette, { color: n.couleur }]}>{texte ?? n.libelle}</Text>
+    </View>
+  );
+}
+
+export function Carte({
+  titre,
+  sousTitre,
+  nature,
+  children,
+}: {
+  titre?: string;
+  sousTitre?: string;
+  nature?: Nature;
+  children: ReactNode;
+}) {
   return (
     <View style={styles.carte}>
+      {nature ? <Etiquette nature={nature} /> : null}
       {titre ? <Text style={styles.titreCarte}>{titre}</Text> : null}
       {sousTitre ? <Text style={styles.sousTitre}>{sousTitre}</Text> : null}
       {children}
@@ -166,6 +201,52 @@ export function Bouton({
       {icone ? <Ionicons name={icone} size={18} color={primaire ? '#fff' : couleur} style={{ marginRight: 6 }} /> : null}
       <Text style={[styles.texteBouton, { color: primaire ? '#fff' : couleur }]}>{titre}</Text>
     </Pressable>
+  );
+}
+
+const MOIS_COURTS_SELECTEUR = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+
+/** Choix du mois étudié (2026), partagé par tous les écrans. Un point marque les mois avec des dépenses réelles. */
+export function SelecteurMois({ marques = [] }: { marques?: number[] }) {
+  const { mois, choisirMois } = useApp();
+  // Le mois choisi reste visible : on fait défiler la barre jusqu'à lui (décembre est hors écran au départ).
+  const barre = useRef<ScrollViewInstance>(null);
+  const positions = useRef<Record<number, number>>({});
+  const [mesure, setMesure] = useState(false);
+  useEffect(() => {
+    const x = positions.current[mois];
+    if (x !== undefined) barre.current?.scrollTo({ x: Math.max(0, x - 60), animated: true });
+  }, [mois, mesure]);
+  return (
+    <ScrollView
+      ref={barre}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ gap: 6, paddingVertical: 2 }}
+    >
+      {MOIS_COURTS_SELECTEUR.map((libelle, i) => {
+        const m = i + 1;
+        const actif = m === mois;
+        const marque = marques.includes(m);
+        return (
+          <Pressable
+            key={m}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: actif }}
+            accessibilityLabel={`${libelle} 2026${marque ? ', dépenses enregistrées' : ''}`}
+            onPress={() => choisirMois(m)}
+            onLayout={(e) => {
+              positions.current[m] = e.nativeEvent.layout.x;
+              if (m === 12) setMesure(true);
+            }}
+            style={[styles.moisPastille, actif && styles.pastilleActive]}
+          >
+            <Text style={[styles.textePastille, { fontSize: 13 }, actif && { color: '#fff' }]}>{libelle}</Text>
+            {marque ? <View style={[styles.pointMois, actif && { backgroundColor: '#fff' }]} /> : null}
+          </Pressable>
+        );
+      })}
+    </ScrollView>
   );
 }
 
@@ -366,6 +447,27 @@ export const styles = StyleSheet.create({
     borderColor: couleurs.bordure,
   },
   titreCarte: { fontSize: 17, fontWeight: '700', color: couleurs.texte, marginBottom: espace.xs },
+  etiquette: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+    marginBottom: 6,
+  },
+  texteEtiquette: { fontSize: 11.5, fontWeight: '700' },
+  moisPastille: {
+    alignItems: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: couleurs.bordure,
+    backgroundColor: couleurs.carte,
+  },
+  pointMois: { width: 5, height: 5, borderRadius: 3, backgroundColor: couleurs.succes, marginTop: 2 },
   titre: { fontSize: 20, fontWeight: '700', color: couleurs.texte },
   texte: { fontSize: 15, color: couleurs.texte, lineHeight: 21 },
   sousTitre: { fontSize: 13, color: couleurs.texteSecondaire, marginBottom: espace.s, lineHeight: 18 },

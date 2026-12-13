@@ -12,7 +12,10 @@ import { join } from 'node:path';
 import { creerClientApi } from '../src/api/client';
 import { ErreurApi } from '../src/api/erreurs';
 import type { Categorie, Depenses } from '../src/api/types';
+import { construireRecommandations } from '../src/conseils';
 import { dh, pct, probabilite } from '../src/format';
+import { CATEGORIES, CATEGORIES_DEPENSES } from '../src/libelles';
+import { corpsProfil } from '../src/profil';
 
 const adresse = process.argv[2] ?? 'http://localhost:8000';
 const api = creerClientApi(adresse);
@@ -44,6 +47,20 @@ async function main() {
   const sante = await api.sante();
   verifier('/sante répond', sante.statut === 'ok', `${sante.villes.length} villes, ${sante.categories.length} catégories, seuil ${sante.seuil_risque_pct} %`);
   const cats = sante.categories as Categorie[];
+
+  // ---- Cohérence des variables et des catégories entre l'application et l'API
+  verifier("Catégories : liste de l'application = /sante (même ordre)", isDeepStrictEqual([...CATEGORIES], sante.categories), CATEGORIES.join(', '));
+  const schemas = JSON.parse(readFileSync(join(EXEMPLES, '..', 'openapi.json'), 'utf-8')).components.schemas;
+  verifier(
+    "Dépenses saisies = champs de « Depenses » de l'API (épargne calculée)",
+    isDeepStrictEqual([...CATEGORIES_DEPENSES].sort(), Object.keys(schemas.Depenses.properties).sort()),
+  );
+  const corps = corpsProfil({ ...PROFIL, ville: 'Autre', ville_precise: 'Kénitra' });
+  verifier(
+    "Profil envoyé = variables « Profil » de l'API, sans le nom précis de la ville",
+    isDeepStrictEqual(Object.keys(corps).sort(), Object.keys(schemas.Profil.properties).sort()) && corps.ville === 'Autre',
+    Object.keys(corps).join(', '),
+  );
 
   // ---- Conseil : somme des montants ≈ revenu, pour les 12 mois
   let pireEcart = 0;
@@ -98,6 +115,35 @@ async function main() {
   verifier('Erreur 422 traduite (20 enfants)', e422b?.type === 'validation', e422b?.details[0]);
   const eReseau = await attendreErreur(() => creerClientApi('http://127.0.0.1:8999', 3000).sante());
   verifier('API injoignable : message clair', eReseau?.type === 'injoignable', eReseau?.message.slice(0, 60) + '…');
+
+  // ---- Conseils : construits uniquement à partir des sorties de l'API
+  const conseilMai = await api.predire({ ...PROFIL, mois: 5 });
+  const anneeProfil = await api.predireAnnee(PROFIL);
+  const sansReel = construireRecommandations({ conseil: conseilMai, annee: anneeProfil, analyse: null, seuil: sante.seuil_risque_pct });
+  verifier(
+    "Conseils sans dépenses : aucun conseil « réel » ni « comparaison » à part l'invitation à saisir",
+    sansReel.every((r) => r.source === 'estimation' || r.id === 'saisir'),
+    sansReel.map((r) => r.id).join(', '),
+  );
+  const avecReel = construireRecommandations({ conseil: conseilMai, annee: anneeProfil, analyse, seuil: sante.seuil_risque_pct });
+  verifier(
+    'Conseils avec dépenses : constat réel, comparaison et estimation de mai (risque, Aïd)',
+    ['reel-ok', 'reel-risque', 'reel-depassement'].some((id) => avecReel.some((r) => r.id === id)) &&
+      avecReel.some((r) => r.id === 'estimation-risque') &&
+      avecReel.some((r) => r.id === 'estimation-evenement'),
+    avecReel.map((r) => r.id).join(', '),
+  );
+  const surchargeShopping = await api.analyser({ ...PROFIL, mois: 5, depenses: { ...DEP, shopping: 1500 } });
+  const postes = construireRecommandations({ conseil: conseilMai, annee: anneeProfil, analyse: surchargeShopping, seuil: sante.seuil_risque_pct })
+    .find((r) => r.id === 'comparaison-postes');
+  verifier(
+    'Conseils : écart signalé sur un poste bien prédit, jamais sur logement, transport ou école',
+    !!postes && postes.texte.includes('Shopping') && !/Logement|Transport|École/.test(postes.texte),
+    postes?.texte.split('\n')[0],
+  );
+  if (process.env.DETAIL) {
+    for (const r of avecReel) console.log(`   [${r.source}] ${r.titre}\n     ${r.texte.replace(/\n/g, '\n     ')}`);
+  }
 
   // ---- Formats
   verifier('Format « 6 000 DH »', ecart(dh(6000)) === '6 000 DH');

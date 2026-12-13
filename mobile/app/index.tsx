@@ -2,8 +2,9 @@ import { Redirect } from 'expo-router';
 
 import { useApp } from '../src/etat/ContexteApp';
 
-/** Au lancement : conseil du mois si un profil est déjà enregistré, sinon saisie du profil. */
+/** Au lancement : connexion, puis profil financier s'il manque, sinon tableau de bord. */
 export default function Accueil() {
-  const { profil } = useApp();
-  return <Redirect href={profil ? '/conseil' : '/profil'} />;
+  const { utilisateur, profil } = useApp();
+  if (!utilisateur) return <Redirect href="/connexion" />;
+  return <Redirect href={profil ? '/tableau-de-bord' : '/profil'} />;
 }

@@ -1,5 +1,15 @@
 /** Libellés français (règles d'affichage du HANDOFF, section 5). Les listes elles-mêmes viennent de l'API (/sante). */
-import type { Categorie } from './api/types';
+import type { Categorie, CategorieDepense } from './api/types';
+
+/**
+ * Les 9 catégories, dans l'ordre de l'API (service.py) : la même liste partout dans l'application.
+ * Le script de vérification contrôle qu'elle est identique à celle renvoyée par /sante.
+ */
+export const CATEGORIES: readonly Categorie[] = [
+  'alimentation', 'logement', 'transport', 'ecole', 'sante', 'communication', 'shopping', 'epargne', 'autres',
+];
+/** Les 8 dépenses saisies : l'épargne n'est jamais saisie, elle vaut revenu − dépenses. */
+export const CATEGORIES_DEPENSES: readonly CategorieDepense[] = CATEGORIES.filter((c): c is CategorieDepense => c !== 'epargne');
 
 export const LIBELLES_CATEGORIES: Record<Categorie, string> = {
   alimentation: 'Alimentation',
