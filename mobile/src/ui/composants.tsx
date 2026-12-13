@@ -1,7 +1,7 @@
 /** Composants d'interface communs aux écrans. */
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import type { ComponentProps, ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -169,6 +169,58 @@ export function Bouton({
   );
 }
 
+/** Liste déroulante : un champ qui s'ouvre sur une petite liste qu'on fait défiler. */
+export function ListeDeroulante({
+  options,
+  valeur,
+  onChange,
+  invite = 'Choisir…',
+}: {
+  options: readonly string[];
+  valeur: string | null;
+  onChange: (v: string) => void;
+  invite?: string;
+}) {
+  const [ouverte, setOuverte] = useState(false);
+  return (
+    <View style={{ marginBottom: espace.m }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: ouverte }}
+        onPress={() => setOuverte((o) => !o)}
+        style={[styles.deroulant, ouverte && styles.deroulantOuvert]}
+      >
+        <Text style={[styles.texte, !valeur && { color: couleurs.texteSecondaire }]}>{valeur ?? invite}</Text>
+        <Ionicons name={ouverte ? 'chevron-up' : 'chevron-down'} size={18} color={couleurs.texteSecondaire} />
+      </Pressable>
+      {ouverte ? (
+        <ScrollView style={styles.listeDeroulante} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+          {options.map((o) => {
+            const actif = o === valeur;
+            return (
+              <Pressable
+                key={o}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: actif }}
+                onPress={() => {
+                  onChange(o);
+                  setOuverte(false);
+                }}
+                style={[styles.elementListe, actif && styles.elementListeActif]}
+              >
+                <Text style={[styles.texte, actif && { color: couleurs.bleu, fontWeight: '600' }]}>
+                  {actif ? '✓ ' : ''}
+                  {o}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
+    </View>
+  );
+}
+
 /** Choix sous forme de pastilles (statut, ville, mois). */
 export function Pastilles<T extends string | number>({
   options,
@@ -304,6 +356,29 @@ export const styles = StyleSheet.create({
   },
   pastilleActive: { backgroundColor: couleurs.bleu, borderColor: couleurs.bleu },
   textePastille: { fontSize: 14, color: couleurs.texte },
+  deroulant: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: couleurs.bordure,
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    backgroundColor: couleurs.carte,
+  },
+  deroulantOuvert: { borderColor: couleurs.bleu, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
+  listeDeroulante: {
+    maxHeight: 220,
+    borderWidth: 1,
+    borderTopWidth: 0,
+    borderColor: couleurs.bleu,
+    borderBottomLeftRadius: 10,
+    borderBottomRightRadius: 10,
+    backgroundColor: couleurs.carte,
+  },
+  elementListe: { paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: couleurs.fond },
+  elementListeActif: { backgroundColor: couleurs.infoFond },
   libelle: { fontSize: 14, fontWeight: '600', color: couleurs.texte, marginBottom: 6 },
   champ: {
     borderWidth: 1,

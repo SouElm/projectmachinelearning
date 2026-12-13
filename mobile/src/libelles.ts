@@ -30,6 +30,21 @@ export function nomMois(m: number): string {
 
 /** Les villes de l'API sont sans accents (« Fes ») : on les affiche avec. */
 const VILLES_AFFICHEES: Record<string, string> = { Fes: 'Fès', Meknes: 'Meknès', Autre: 'Autre ville' };
+/** Autres villes du Maroc, proposées quand on choisit « Autre ville ». */
+export const AUTRES_VILLES: readonly string[] = [
+  'Al Hoceïma', 'Asilah', 'Azrou', 'Béni Mellal', 'Ben Guerir', 'Berkane', 'Berrechid', 'Chefchaouen', 'Dakhla',
+  'El Jadida', 'Errachidia', 'Essaouira', 'Fnideq', 'Fquih Ben Salah', 'Guelmim', 'Guercif', 'Ifrane', 'Inezgane',
+  'Kelaat Sraghna', 'Kénitra', 'Khémisset', 'Khénifra', 'Khouribga', 'Ksar El Kébir', 'Laâyoune', 'Larache',
+  'Martil', "M'diq", 'Midelt', 'Mohammédia', 'Nador', 'Ouarzazate', 'Oued Zem', 'Safi', 'Salé', 'Sefrou', 'Settat',
+  'Sidi Kacem', 'Sidi Slimane', 'Skhirat', 'Tan-Tan', 'Taourirt', 'Taroudant', 'Taza', 'Témara', 'Tétouan',
+  'Tinghir', 'Tiznit', 'Youssoufia', 'Zagora',
+].sort((a, b) => a.localeCompare(b, 'fr'));
+
+/** Ville affichée pour un profil : le nom précis si « Autre ville » a été complétée. */
+export function libelleVilleProfil(p: { ville: string; ville_precise?: string }): string {
+  return p.ville === 'Autre' && p.ville_precise ? p.ville_precise : libelleVille(p.ville);
+}
+
 export function libelleVille(v: string): string {
   return VILLES_AFFICHEES[v] ?? v;
 }

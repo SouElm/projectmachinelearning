@@ -7,12 +7,13 @@ import { creerClientApi } from '../src/api/client';
 import { messageErreur } from '../src/api/erreurs';
 import { useApp } from '../src/etat/ContexteApp';
 import { lireNombre } from '../src/format';
-import { libelleStatut, libelleVille, nomMois } from '../src/libelles';
+import { AUTRES_VILLES, libelleStatut, libelleVille, nomMois } from '../src/libelles';
 import {
   Bouton,
   Carte,
   Champ,
   Ecran,
+  ListeDeroulante,
   Message,
   Pastilles,
   Texte,
@@ -31,6 +32,7 @@ export default function EcranProfil() {
   const [statut, setStatut] = useState<(typeof STATUTS)[number]>(profil?.profil ?? 'salarie');
   const [enfants, setEnfants] = useState(profil ? String(profil.enfants) : '0');
   const [ville, setVille] = useState(profil?.ville ?? '');
+  const [villePrecise, setVillePrecise] = useState<string | null>(profil?.ville_precise ?? null);
   const [logeFamille, setLogeFamille] = useState(profil?.loge_famille ?? false);
   const [mois, setMois] = useState<number>(profil?.mois ?? new Date().getMonth() + 1);
   const [tentative, setTentative] = useState(false);
@@ -44,11 +46,15 @@ export default function EcranProfil() {
     salaireNb === null ? 'Saisissez votre revenu mensuel en DH.' : salaireNb <= 0 ? 'Le revenu doit être positif.' : null;
   const erreurEnfants =
     enfantsNb === null || !Number.isInteger(enfantsNb) || enfantsNb < 0 ? "Saisissez un nombre entier (0 si aucun)." : null;
-  const erreurVille = ville ? null : 'Choisissez une ville.';
+  const erreurVille = !ville
+    ? 'Choisissez une ville.'
+    : ville === 'Autre' && !villePrecise
+      ? 'Choisissez votre ville dans la liste.'
+      : null;
   const valide = !erreurSalaire && !erreurEnfants && !erreurVille;
 
   // Toute modification efface le message « Profil enregistré ».
-  useEffect(() => setEnregistre(false), [salaire, statut, enfants, ville, logeFamille, mois]);
+  useEffect(() => setEnregistre(false), [salaire, statut, enfants, ville, villePrecise, logeFamille, mois]);
 
   async function enregistrer() {
     setTentative(true);
@@ -58,6 +64,7 @@ export default function EcranProfil() {
       profil: statut,
       enfants: enfantsNb!,
       ville,
+      ...(ville === 'Autre' && villePrecise ? { ville_precise: villePrecise } : {}),
       loge_famille: logeFamille,
       mois,
     });
@@ -96,6 +103,9 @@ export default function EcranProfil() {
         ) : (
           <Texte secondaire>Chargement de la liste des villes…</Texte>
         )}
+        {ville === 'Autre' ? (
+          <ListeDeroulante options={AUTRES_VILLES} valeur={villePrecise} onChange={setVillePrecise} invite="Choisissez votre ville" />
+        ) : null}
         {tentative && erreurVille ? <Text style={styles.erreurChamp}>{erreurVille}</Text> : null}
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 8 }}>

@@ -12,7 +12,12 @@ const CLES = {
 };
 
 /** Profil saisi + mois choisi (corps de /predire). */
-export type ProfilUtilisateur = DemandeMois & { enfants: number; loge_famille: boolean };
+export type ProfilUtilisateur = DemandeMois & {
+  enfants: number;
+  loge_famille: boolean;
+  /** Nom de la ville quand « Autre ville » est choisie (affichage seulement : l'API reçoit « Autre »). */
+  ville_precise?: string;
+};
 
 /** Saisie de l'écran Dépenses, gardée telle que tapée (texte). */
 export type Saisie = {

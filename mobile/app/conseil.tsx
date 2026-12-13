@@ -2,7 +2,7 @@
 import { useApp } from '../src/etat/ContexteApp';
 import { useRequete } from '../src/etat/useRequete';
 import { dh, pct, pctSimple, probabilite } from '../src/format';
-import { libelleCategorie, libelleStatut, libelleVille, nomMois } from '../src/libelles';
+import { libelleCategorie, libelleStatut, libelleVilleProfil, nomMois } from '../src/libelles';
 import type { Categorie } from '../src/api/types';
 import {
   Carte,
@@ -35,7 +35,7 @@ export default function EcranConseil() {
     <Ecran onActualiser={recharger} actualisation={chargement && !!c}>
       <Titre>{mois} 2026</Titre>
       <Texte secondaire>
-        {libelleStatut(profil.profil)} · {libelleVille(profil.ville)} · {dh(profil.salaire)} ·{' '}
+        {libelleStatut(profil.profil)} · {libelleVilleProfil(profil)} · {dh(profil.salaire)} ·{' '}
         {profil.enfants} enfant{profil.enfants > 1 ? 's' : ''}
         {profil.loge_famille ? ' · chez la famille' : ''}
       </Texte>
