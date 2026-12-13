@@ -169,7 +169,11 @@ export function Bouton({
   );
 }
 
-/** Liste déroulante : un champ qui s'ouvre sur une petite liste qu'on fait défiler. */
+function sansAccents(s: string): string {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+/** Liste déroulante : un champ qui s'ouvre sur une recherche et une petite liste qu'on fait défiler. */
 export function ListeDeroulante({
   options,
   valeur,
@@ -182,40 +186,76 @@ export function ListeDeroulante({
   invite?: string;
 }) {
   const [ouverte, setOuverte] = useState(false);
+  const [recherche, setRecherche] = useState('');
+
+  // Recherche sans tenir compte des accents ni des majuscules ; les noms qui commencent par la saisie d'abord.
+  const q = sansAccents(recherche.trim());
+  const filtrees = q
+    ? options
+        .filter((o) => sansAccents(o).includes(q))
+        .sort((a, b) => Number(!sansAccents(a).startsWith(q)) - Number(!sansAccents(b).startsWith(q)))
+    : options;
+
+  function basculer() {
+    setOuverte((o) => !o);
+    setRecherche('');
+  }
+
   return (
     <View style={{ marginBottom: espace.m }}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: ouverte }}
-        onPress={() => setOuverte((o) => !o)}
+        onPress={basculer}
         style={[styles.deroulant, ouverte && styles.deroulantOuvert]}
       >
         <Text style={[styles.texte, !valeur && { color: couleurs.texteSecondaire }]}>{valeur ?? invite}</Text>
         <Ionicons name={ouverte ? 'chevron-up' : 'chevron-down'} size={18} color={couleurs.texteSecondaire} />
       </Pressable>
       {ouverte ? (
-        <ScrollView style={styles.listeDeroulante} nestedScrollEnabled keyboardShouldPersistTaps="handled">
-          {options.map((o) => {
-            const actif = o === valeur;
-            return (
-              <Pressable
-                key={o}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: actif }}
-                onPress={() => {
-                  onChange(o);
-                  setOuverte(false);
-                }}
-                style={[styles.elementListe, actif && styles.elementListeActif]}
-              >
-                <Text style={[styles.texte, actif && { color: couleurs.bleu, fontWeight: '600' }]}>
-                  {actif ? '✓ ' : ''}
-                  {o}
-                </Text>
+        <View style={styles.listeDeroulante}>
+          <View style={styles.rechercheListe}>
+            <Ionicons name="search" size={15} color={couleurs.texteSecondaire} />
+            <TextInput
+              value={recherche}
+              onChangeText={setRecherche}
+              placeholder="Rechercher une ville…"
+              placeholderTextColor={couleurs.texteSecondaire}
+              autoFocus
+              autoCorrect={false}
+              accessibilityLabel="Rechercher une ville"
+              style={styles.champRechercheListe}
+            />
+            {recherche ? (
+              <Pressable accessibilityLabel="Effacer la recherche" onPress={() => setRecherche('')} hitSlop={8}>
+                <Ionicons name="close-circle" size={16} color={couleurs.texteSecondaire} />
               </Pressable>
-            );
-          })}
-        </ScrollView>
+            ) : null}
+          </View>
+          <ScrollView style={{ maxHeight: 180 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+            {filtrees.length === 0 ? <Text style={styles.videListe}>Aucune ville trouvée</Text> : null}
+            {filtrees.map((o) => {
+              const actif = o === valeur;
+              return (
+                <Pressable
+                  key={o}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: actif }}
+                  onPress={() => {
+                    onChange(o);
+                    basculer();
+                  }}
+                  style={[styles.elementListe, actif && styles.elementListeActif]}
+                >
+                  <Text style={[styles.texteElementListe, actif && { color: couleurs.bleu, fontWeight: '600' }]}>
+                    {actif ? '✓ ' : ''}
+                    {o}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
       ) : null}
     </View>
   );
@@ -369,7 +409,6 @@ export const styles = StyleSheet.create({
   },
   deroulantOuvert: { borderColor: couleurs.bleu, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
   listeDeroulante: {
-    maxHeight: 220,
     borderWidth: 1,
     borderTopWidth: 0,
     borderColor: couleurs.bleu,
@@ -377,7 +416,18 @@ export const styles = StyleSheet.create({
     borderBottomRightRadius: 10,
     backgroundColor: couleurs.carte,
   },
-  elementListe: { paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: couleurs.fond },
+  rechercheListe: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: couleurs.bordure,
+  },
+  champRechercheListe: { flex: 1, paddingVertical: 7, fontSize: 14, color: couleurs.texte },
+  elementListe: { paddingVertical: 7, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: couleurs.fond },
+  texteElementListe: { fontSize: 14, color: couleurs.texte },
+  videListe: { paddingVertical: 8, paddingHorizontal: 12, fontSize: 13, color: couleurs.texteSecondaire },
   elementListeActif: { backgroundColor: couleurs.infoFond },
   libelle: { fontSize: 14, fontWeight: '600', color: couleurs.texte, marginBottom: 6 },
   champ: {
