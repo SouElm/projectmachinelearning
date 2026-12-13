@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, Text } from 'react-native';
 
 import { useApp } from '../../src/etat/ContexteApp';
+import { Logo } from '../../src/ui/Logo';
 import { couleurs } from '../../src/ui/theme';
 
 type NomIcone = ComponentProps<typeof Ionicons>['name'];
@@ -38,6 +39,7 @@ function BoutonCompte() {
 
 export default function DispositionOnglets() {
   const { utilisateur } = useApp();
+  const router = useRouter();
   if (!utilisateur) return <Redirect href="/connexion" />;
   return (
     <Tabs
@@ -46,6 +48,16 @@ export default function DispositionOnglets() {
         tabBarInactiveTintColor: couleurs.texteSecondaire,
         headerTitleStyle: { color: couleurs.texte },
         headerRight: () => <BoutonCompte />,
+        headerLeft: () => (
+          <Pressable
+            onPress={() => router.navigate('/tableau-de-bord')}
+            accessibilityRole="button"
+            accessibilityLabel="Mon budget, retour à l'accueil"
+            style={{ marginLeft: 14, marginRight: 2 }}
+          >
+            <Logo taille={30} />
+          </Pressable>
+        ),
       }}
     >
       {ONGLETS.map((o) => (
