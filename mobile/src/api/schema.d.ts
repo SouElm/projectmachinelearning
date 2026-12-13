@@ -476,6 +476,11 @@ export interface components {
              * @description Seuil d'épargne (en % du revenu) sous lequel un mois est à risque
              */
             seuil_risque_pct: number;
+            /**
+             * Version Modeles
+             * @description Change à chaque réentraînement ou changement des règles : les analyses gardées par l'application sont alors recalculées
+             */
+            version_modeles: string;
         };
         /** ValidationError */
         ValidationError: {

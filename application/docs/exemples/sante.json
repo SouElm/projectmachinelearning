@@ -25,5 +25,6 @@
     "epargne",
     "autres"
   ],
-  "seuil_risque_pct": 5.0
+  "seuil_risque_pct": 5.0,
+  "version_modeles": "2026-12-13T13:16:36+regles-1"
 }

@@ -97,6 +97,7 @@ Le prototype Streamlit (`app.py`) implémente ces écrans. C'est la **référenc
 - Le profil « Familles à forte dépense scolaire » est mal reconnu sans dépenses saisies.
 - Salaire et enfants : le préprocesseur ramène les valeurs dans l'intervalle d'entraînement (0 à 4 enfants). En plus, `service.py` ramène le revenu passé au modèle dans la plage bien couverte de chaque situation (`SALAIRE_APPRIS` : étudiant 600–6 000 DH, salarié locataire 1 000–40 000 DH, salarié logé en famille 1 000–12 000 DH). Les montants en DH restent calculés sur le vrai revenu.
 - Règles de cohérence appliquées après le modèle (`service._coherence`) : logé en famille → logement 0 ; juillet et août → école 0 ; alimentation ≥ 5 % du revenu. La part retirée est redistribuée proportionnellement, et les arrondis gardent des sommes exactes (100 % et revenu en DH).
+- `/sante` renvoie `version_modeles` (date d'entraînement + `VERSION_REGLES` de `service.py`) : l'application recalcule les analyses gardées sur l'appareil quand elle change. Incrémenter `VERSION_REGLES` à chaque modification des règles.
 - Le risque (forêt aléatoire) et la répartition (SVR) sont deux modèles distincts : dans environ 5 % des cas, une épargne estimée élevée peut coexister avec une alerte, et inversement.
 
 ## 7. Ce que Claude Code ne doit pas faire

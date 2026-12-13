@@ -122,19 +122,28 @@ export function FournisseurApp({ children }: { children: ReactNode }) {
     [api],
   );
 
-  // Profil modifié (ou données reprises d'une ancienne version) : on recalcule les analyses périmées.
+  // Version des modèles servis par l'API (connue une fois /sante lu).
+  const versionModeles = sante.etat === 'ok' ? sante.donnees.version_modeles : undefined;
+  const analyseAJour = useCallback(
+    (e: MoisEnregistre, p: ProfilUtilisateur) =>
+      e.signature === signatureProfil(p) && (versionModeles === undefined || e.versionModeles === versionModeles),
+    [versionModeles],
+  );
+
+  // Profil modifié, modèles réentraînés (ou données reprises d'une ancienne version) :
+  // on recalcule les analyses périmées.
   const recalculEnCours = useRef(false);
   useEffect(() => {
     if (!profil || sante.etat !== 'ok' || recalculEnCours.current) return;
     const sig = signatureProfil(profil);
-    const perimes = Object.values(moisEnregistres).filter((e) => e.signature !== sig);
+    const perimes = Object.values(moisEnregistres).filter((e) => !analyseAJour(e, profil));
     if (perimes.length === 0) return;
     recalculEnCours.current = true;
     (async () => {
       const recalcules: MoisEnregistre[] = [];
       for (const e of perimes) {
         try {
-          recalcules.push({ ...e, signature: sig, analyse: await analyser(profil, e.mois, e.depenses) });
+          recalcules.push({ ...e, signature: sig, versionModeles, analyse: await analyser(profil, e.mois, e.depenses) });
         } catch {
           // API indisponible : on réessaiera au prochain changement.
         }
@@ -142,13 +151,13 @@ export function FournisseurApp({ children }: { children: ReactNode }) {
       if (recalcules.length) {
         await majMois((m) => {
           const suivant = { ...m };
-          for (const r of recalcules) if (suivant[r.mois]) suivant[r.mois] = { ...suivant[r.mois], signature: r.signature, analyse: r.analyse };
+          for (const r of recalcules) if (suivant[r.mois]) suivant[r.mois] = { ...suivant[r.mois], signature: r.signature, versionModeles: r.versionModeles, analyse: r.analyse };
           return suivant;
         });
       }
       recalculEnCours.current = false;
     })();
-  }, [profil, sante.etat, moisEnregistres, analyser, majMois]);
+  }, [profil, sante.etat, versionModeles, moisEnregistres, analyser, analyseAJour, majMois]);
 
   const valeur: Contexte = {
     pret,
@@ -180,7 +189,7 @@ export function FournisseurApp({ children }: { children: ReactNode }) {
       const analyse = await analyser(profil, m, depenses);
       await majMois((tous) => ({
         ...tous,
-        [m]: { mois: m, depenses, enregistreLe: new Date().toISOString(), signature: signatureProfil(profil), analyse },
+        [m]: { mois: m, depenses, enregistreLe: new Date().toISOString(), signature: signatureProfil(profil), versionModeles, analyse },
       }));
       return analyse;
     },
@@ -191,7 +200,7 @@ export function FournisseurApp({ children }: { children: ReactNode }) {
       }),
     analyseDuMois: (m) => {
       const e = moisEnregistres[m];
-      return e?.analyse && profil && e.signature === signatureProfil(profil) ? e.analyse : null;
+      return e?.analyse && profil && analyseAJour(e, profil) ? e.analyse : null;
     },
 
     adresse,

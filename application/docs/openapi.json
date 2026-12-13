@@ -1132,6 +1132,11 @@
             "type": "number",
             "title": "Seuil Risque Pct",
             "description": "Seuil d'épargne (en % du revenu) sous lequel un mois est à risque"
+          },
+          "version_modeles": {
+            "type": "string",
+            "title": "Version Modeles",
+            "description": "Change à chaque réentraînement ou changement des règles : les analyses gardées par l'application sont alors recalculées"
           }
         },
         "type": "object",
@@ -1142,7 +1147,8 @@
           "nombre_profils",
           "villes",
           "categories",
-          "seuil_risque_pct"
+          "seuil_risque_pct",
+          "version_modeles"
         ],
         "title": "Sante"
       },

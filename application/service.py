@@ -52,6 +52,8 @@ def modeles():
 # les montants en DH restent calculés sur le vrai revenu.
 SALAIRE_APPRIS = {("etudiant", False): (600.0, 6000.0), ("etudiant", True): (600.0, 6000.0),
                   ("salarie", False): (1000.0, 40000.0), ("salarie", True): (1000.0, 12000.0)}
+# À incrémenter à chaque changement des règles ci-dessous (fait recalculer les analyses gardées).
+VERSION_REGLES = 1
 MOIS_SANS_ECOLE = (7, 8)
 PLANCHER_ALIMENTATION_PCT = 5.0
 

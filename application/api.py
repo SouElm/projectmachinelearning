@@ -101,6 +101,8 @@ class Sante(BaseModel):
     villes: list[str]
     categories: list[str]
     seuil_risque_pct: float = Field(..., description="Seuil d'épargne (en % du revenu) sous lequel un mois est à risque")
+    version_modeles: str = Field(..., description="Change à chaque réentraînement ou changement des règles : "
+                                                  "les analyses gardées par l'application sont alors recalculées")
 
 
 class FicheProfil(BaseModel):
@@ -181,7 +183,8 @@ def sante():
     _, _, _, meta, fiches = S.modeles()
     return {"statut": "ok", "modele_repartition": meta["modele_repartition"]["algorithme"],
             "modele_risque": meta["modele_risque"]["algorithme"], "nombre_profils": fiches["k"],
-            "villes": S.VILLES, "categories": S.CATEGORIES, "seuil_risque_pct": S.SEUIL_RISQUE_PCT}
+            "villes": S.VILLES, "categories": S.CATEGORIES, "seuil_risque_pct": S.SEUIL_RISQUE_PCT,
+            "version_modeles": f"{meta['date_entrainement']}+regles-{S.VERSION_REGLES}"}
 
 
 @app.get("/profils", summary="Les 4 profils de comportement (K-Means)", response_model=list[FicheProfil])

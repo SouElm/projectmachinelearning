@@ -29,6 +29,8 @@ export type MoisEnregistre = {
   depenses: Required<{ [K in keyof Depenses]: number }>;
   enregistreLe: string;
   signature: string | null;
+  /** Version des modèles (/sante) qui a produit l'analyse : si elle change, l'analyse est recalculée. */
+  versionModeles?: string;
   analyse: ReponseAnalyse | null;
 };
 
