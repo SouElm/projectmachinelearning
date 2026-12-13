@@ -55,6 +55,25 @@ def test_loge_famille_reduit_le_logement():
     assert b["parts_pct"]["logement"] < a["parts_pct"]["logement"]
 
 
+def test_coherence_des_predictions():
+    """Règles de cohérence : logé en famille = 0 logement, pas d'école en été,
+    alimentation >= 5 %, sommes exactes (y compris hors de la plage apprise)."""
+    for salaire in (600, 4500, 60000):
+        for profil in ("etudiant", "salarie"):
+            for loge in (True, False):
+                annee = client.post("/predire_annee", json=PROFIL | {"salaire": salaire, "profil": profil,
+                                                                     "loge_famille": loge}).json()["mois"]
+                for m in annee:
+                    p, d = m["parts_pct"], m["montants_dh"]
+                    assert sum(d.values()) == salaire
+                    assert abs(sum(p.values()) - 100) < 0.05
+                    assert p["alimentation"] >= 5
+                    if loge:
+                        assert p["logement"] == 0 and d["logement"] == 0
+                    if m["mois"] in (7, 8):
+                        assert p["ecole"] == 0
+
+
 def test_analyse_depenses_et_budgets():
     dep = {"alimentation": 2000, "logement": 1800, "transport": 400, "ecole": 300, "sante": 200,
            "communication": 150, "shopping": 400, "autres": 250}

@@ -186,7 +186,7 @@ with onglets[2]:
     seuil = alt.Chart(pd.DataFrame({"y": [50]})).mark_rule(strokeDash=[4, 4], color="#333").encode(y=alt.Y("y:Q", title=None))
     st.altair_chart((risque + seuil).properties(height=240, title="Probabilité que le mois soit à risque (orange : alerte)"),
                     width="stretch")
-    postes = ["Alimentation", "Shopping", "École", "Épargne"]
+    postes = [S.LIBELLES[c] for c in ("alimentation", "shopping", "ecole", "epargne")]
     long = df_a.melt(id_vars=["Mois", "Événement"], value_vars=postes, var_name="Poste", value_name="DH")
     lignes = alt.Chart(long).mark_line(point=alt.OverlayMarkDef(size=60), strokeWidth=2).encode(
         x=alt.X("Mois:N", sort=ordre_mois, title=None, axis=alt.Axis(labelAngle=0)), y=alt.Y("DH:Q", axis=alt.Axis(format=".0f")),
@@ -194,7 +194,7 @@ with onglets[2]:
         tooltip=["Mois", "Poste", alt.Tooltip("DH:Q", format=".0f"), "Événement"])
     st.altair_chart(lignes.properties(height=300, title="Montants conseillés des postes qui varient le plus (DH)"),
                     width="stretch")
-    st.dataframe(df_a[df_a["Événement"] != "—"][["Mois", "Événement", "Risque (%)", "Alimentation", "Shopping", "École", "Épargne"]],
+    st.dataframe(df_a[df_a["Événement"] != "—"][["Mois", "Événement", "Risque (%)", *postes]],
                  hide_index=True, width="stretch", column_config={"Risque (%)": st.column_config.NumberColumn(format="%.0f %%")})
 
 # ----------------------------------------------------------------------------- 4. profil K-Means

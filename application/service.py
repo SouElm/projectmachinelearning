@@ -24,7 +24,7 @@ CATEGORIES = ["alimentation", "logement", "transport", "ecole", "sante",
               "communication", "shopping", "epargne", "autres"]
 DEPENSES = [c for c in CATEGORIES if c != "epargne"]
 LIBELLES = {"alimentation": "Alimentation", "logement": "Logement", "transport": "Transport",
-            "ecole": "École", "sante": "Santé", "communication": "Communication",
+            "ecole": "École et formation", "sante": "Santé", "communication": "Communication",
             "shopping": "Shopping", "epargne": "Épargne", "autres": "Autres"}
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
         "septembre", "octobre", "novembre", "décembre"]
@@ -45,8 +45,21 @@ def modeles():
     return rep, risque, profils, meta, fiches
 
 
+# Plage de revenus bien couverte à l'apprentissage (≈ 90 % des personnes de chaque
+# situation statut × logement) : au-delà, le modèle extrapole et sort des parts absurdes
+# (ex. alimentation à 0 % pour un salarié logé par sa famille à 60 000 DH, situation
+# vue chez 1 seule personne). Le revenu passé au modèle est ramené dans la plage ;
+# les montants en DH restent calculés sur le vrai revenu.
+SALAIRE_APPRIS = {("etudiant", False): (600.0, 6000.0), ("etudiant", True): (600.0, 6000.0),
+                  ("salarie", False): (1000.0, 40000.0), ("salarie", True): (1000.0, 12000.0)}
+MOIS_SANS_ECOLE = (7, 8)
+PLANCHER_ALIMENTATION_PCT = 5.0
+
+
 def _entrees(salaire, profil, enfants, ville, loge_famille, mois_liste):
-    return pd.DataFrame([{"salaire": float(salaire), "profil": profil, "enfants": int(enfants),
+    bas, haut = SALAIRE_APPRIS.get((profil, bool(loge_famille)), (0.0, float("inf")))
+    salaire = min(max(float(salaire), bas), haut)
+    return pd.DataFrame([{"salaire": salaire, "profil": profil, "enfants": int(enfants),
                           "ville": ville, "loge_famille": int(bool(loge_famille)), "mois_num": int(m)}
                          for m in mois_liste])
 
@@ -62,10 +75,45 @@ def _groupe(parts_pct: np.ndarray, source: str) -> dict:
             "source": source}
 
 
+def _coherence(parts: np.ndarray, loge_famille: bool, mois_liste) -> np.ndarray:
+    """Règles issues des données d'apprentissage, que le modèle ne garantit pas seul.
+
+    - logé par la famille : pas de loyer ni de charges (0 % dans les données simulées) ;
+    - juillet et août : pas de frais scolaires (vacances) ;
+    - alimentation au moins 5 % du revenu (moins de 1 % des mois appris sont en dessous).
+    La part retirée est redistribuée proportionnellement aux autres postes (somme = 100 %).
+    """
+    parts = np.clip(np.array(parts, dtype=float), 0, None)
+    i_log, i_ecole, i_alim = (CATEGORIES.index(c) for c in ("logement", "ecole", "alimentation"))
+    for k, m in enumerate(mois_liste):
+        if loge_famille:
+            parts[k, i_log] = 0.0
+        if m in MOIS_SANS_ECOLE:
+            parts[k, i_ecole] = 0.0
+        parts[k] *= 100.0 / parts[k].sum()
+        if parts[k, i_alim] < PLANCHER_ALIMENTATION_PCT:
+            autres = np.arange(len(CATEGORIES)) != i_alim
+            parts[k, autres] *= (100.0 - PLANCHER_ALIMENTATION_PCT) / parts[k, autres].sum()
+            parts[k, i_alim] = PLANCHER_ALIMENTATION_PCT
+    return parts
+
+
+def _arrondi_total(valeurs: np.ndarray, total: float, pas: float) -> list[float]:
+    """Arrondit au pas voulu en gardant la somme exacte (méthode du plus grand reste)."""
+    brut = np.asarray(valeurs, dtype=float) / pas
+    bas = np.floor(brut)
+    manque = int(round(total / pas - bas.sum()))
+    for j in np.argsort(-(brut - bas))[:max(manque, 0)]:
+        bas[j] += 1
+    return [round(float(v) * pas, 1) for v in bas]
+
+
 def _sortie_mois(salaire, m, parts, proba):
-    p = {c: round(float(parts[j]), 1) for j, c in enumerate(CATEGORIES)}
+    pct = _arrondi_total(parts, 100.0, 0.1)
+    dh = _arrondi_total(np.asarray(parts) * salaire / 100, round(salaire), 1)
+    p = {c: pct[j] for j, c in enumerate(CATEGORIES)}
     return {"mois": m, "nom_mois": MOIS[m - 1], "evenement": EVENEMENTS_2026.get(m),
-            "parts_pct": p, "montants_dh": {c: round(salaire * v / 100) for c, v in p.items()},
+            "parts_pct": p, "montants_dh": {c: int(dh[j]) for j, c in enumerate(CATEGORIES)},
             "probabilite_risque": round(float(proba), 3), "alerte_epargne": bool(proba >= 0.5)}
 
 
@@ -73,7 +121,8 @@ def predire_annee(salaire, profil, enfants, ville, loge_famille) -> dict:
     """Répartition typique et risque pour les 12 mois de 2026, plus le profil K-Means."""
     rep, risque, *_ = modeles()
     X = _entrees(salaire, profil, enfants, ville, loge_famille, range(1, 13))
-    parts, proba = rep.predict(X), risque.predict_proba(X)[:, 1]
+    parts = _coherence(rep.predict(X), loge_famille, range(1, 13))
+    proba = risque.predict_proba(X)[:, 1]
     return {"ville_reconnue": ville in VILLES,
             "groupe": _groupe(parts.mean(axis=0), "parts annuelles prédites"),
             "mois": [_sortie_mois(salaire, m, parts[m - 1], proba[m - 1]) for m in range(1, 13)]}

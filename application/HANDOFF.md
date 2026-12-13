@@ -82,20 +82,22 @@ Le prototype Streamlit (`app.py`) implémente ces écrans. C'est la **référenc
 
 - Formulation : **« Répartition typique des profils comme le vôtre »**, jamais « répartition idéale ».
   Le modèle reproduit les comportements observés : en mai, 60 % pour l'alimentation est normal à cause du mouton de l'Aïd al-Adha.
-- Afficher la mention : *« Indicatif, appris sur des données marocaines 2026 simulées et calibrées sur le HCP et un formulaire ; ce n'est pas un conseil financier personnalisé. »*
+- Ne pas afficher de mention technique sur l'origine des données ; distinguer en revanche toujours « réel » et « estimation ».
 - Seuils :
   - alerte si `probabilite_risque >= 0.5`, c'est-à-dire si `alerte_epargne` vaut `true` ;
   - mois réellement à risque si l'épargne réelle est inférieure à 5 % du revenu.
 - Montants arrondis au DH, format français (`6 000 DH`). Parts avec une décimale.
 - L'alerte ne doit pas reposer sur la couleur seule : utiliser une icône et un texte.
-- Libellés français des catégories : Alimentation, Logement, Transport, École, Santé, Communication, Shopping, Épargne, Autres.
+- Libellés français des catégories : Alimentation, Logement, Transport, École et formation, Santé, Communication, Shopping, Épargne, Autres.
 
 ## 6. Limites connues (à respecter, ne pas « corriger » côté application)
 
-- **L'alerte est peu fiable sur les données réelles** (AUC de 0,58 sur 39 répondants). Il faut la présenter comme un **indicateur**, pas comme une certitude.
+- **L'alerte est peu fiable sur les données réelles** (AUC de 0,62 sur 39 répondants ; R² de la répartition : 0,05 sur le réel contre 0,49 sur le simulé). Il faut la présenter comme un **indicateur**, pas comme une certitude.
 - Le logement, le transport et l'école sont les postes les moins bien prédits : le modèle ne sait pas si la personne est locataire ou propriétaire, si elle a une voiture, ni si ses enfants sont dans le privé.
 - Le profil « Familles à forte dépense scolaire » est mal reconnu sans dépenses saisies.
-- Salaire et enfants : hors de l'intervalle d'entraînement (de 600 à 84 100 DH, de 0 à 4 enfants), l'API ramène la valeur dans cet intervalle.
+- Salaire et enfants : le préprocesseur ramène les valeurs dans l'intervalle d'entraînement (0 à 4 enfants). En plus, `service.py` ramène le revenu passé au modèle dans la plage bien couverte de chaque situation (`SALAIRE_APPRIS` : étudiant 600–6 000 DH, salarié locataire 1 000–40 000 DH, salarié logé en famille 1 000–12 000 DH). Les montants en DH restent calculés sur le vrai revenu.
+- Règles de cohérence appliquées après le modèle (`service._coherence`) : logé en famille → logement 0 ; juillet et août → école 0 ; alimentation ≥ 5 % du revenu. La part retirée est redistribuée proportionnellement, et les arrondis gardent des sommes exactes (100 % et revenu en DH).
+- Le risque (forêt aléatoire) et la répartition (SVR) sont deux modèles distincts : dans environ 5 % des cas, une épargne estimée élevée peut coexister avec une alerte, et inversement.
 
 ## 7. Ce que Claude Code ne doit pas faire
 

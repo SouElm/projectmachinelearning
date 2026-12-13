@@ -7,40 +7,40 @@
   "epargne_reelle_pct": 8.3,
   "depassement_salaire": false,
   "mois_a_risque_reel": false,
-  "probabilite_risque_prevue": 0.952,
+  "probabilite_risque_prevue": 1.0,
   "groupe_selon_depenses": {
-    "id": 1,
+    "id": 0,
     "nom": "Locataires au budget serré",
     "description": "Le loyer et l'alimentation absorbent l'essentiel du revenu ; il reste très peu pour épargner.",
-    "taux_mois_a_risque": 0.84,
+    "taux_mois_a_risque": 0.81,
     "parts_moyennes_pct": {
-      "alimentation": 33.5,
-      "logement": 38.0,
-      "transport": 6.6,
-      "ecole": 3.0,
+      "alimentation": 34.4,
+      "logement": 34.8,
+      "transport": 6.7,
+      "ecole": 4.4,
       "sante": 4.1,
       "communication": 2.8,
-      "shopping": 5.8,
-      "epargne": 1.8,
-      "autres": 4.5
+      "shopping": 6.1,
+      "epargne": 2.4,
+      "autres": 4.3
     },
     "source": "dépenses réelles saisies"
   },
   "groupe_selon_profil": {
-    "id": 1,
+    "id": 0,
     "nom": "Locataires au budget serré",
     "description": "Le loyer et l'alimentation absorbent l'essentiel du revenu ; il reste très peu pour épargner.",
-    "taux_mois_a_risque": 0.84,
+    "taux_mois_a_risque": 0.81,
     "parts_moyennes_pct": {
-      "alimentation": 33.5,
-      "logement": 38.0,
-      "transport": 6.6,
-      "ecole": 3.0,
+      "alimentation": 34.4,
+      "logement": 34.8,
+      "transport": 6.7,
+      "ecole": 4.4,
       "sante": 4.1,
       "communication": 2.8,
-      "shopping": 5.8,
-      "epargne": 1.8,
-      "autres": 4.5
+      "shopping": 6.1,
+      "epargne": 2.4,
+      "autres": 4.3
     },
     "source": "parts annuelles prédites"
   },
@@ -49,10 +49,10 @@
       "categorie": "alimentation",
       "libelle": "Alimentation",
       "reel_dh": 2000,
-      "conseille_dh": 3594,
-      "ecart_dh": -1594,
+      "conseille_dh": 3330,
+      "ecart_dh": -1330,
       "reel_pct": 33.3,
-      "conseille_pct": 59.9,
+      "conseille_pct": 55.5,
       "budget_dh": 1800,
       "budget_depasse": true
     },
@@ -60,44 +60,44 @@
       "categorie": "logement",
       "libelle": "Logement",
       "reel_dh": 1800,
-      "conseille_dh": 1092,
-      "ecart_dh": 708,
+      "conseille_dh": 1506,
+      "ecart_dh": 294,
       "reel_pct": 30.0,
-      "conseille_pct": 18.2
+      "conseille_pct": 25.1
     },
     {
       "categorie": "transport",
       "libelle": "Transport",
       "reel_dh": 400,
-      "conseille_dh": 372,
-      "ecart_dh": 28,
+      "conseille_dh": 287,
+      "ecart_dh": 113,
       "reel_pct": 6.7,
-      "conseille_pct": 6.2
+      "conseille_pct": 4.8
     },
     {
       "categorie": "ecole",
-      "libelle": "École",
+      "libelle": "École et formation",
       "reel_dh": 300,
-      "conseille_dh": 114,
-      "ecart_dh": 186,
+      "conseille_dh": 101,
+      "ecart_dh": 199,
       "reel_pct": 5.0,
-      "conseille_pct": 1.9
+      "conseille_pct": 1.7
     },
     {
       "categorie": "sante",
       "libelle": "Santé",
       "reel_dh": 200,
-      "conseille_dh": 180,
-      "ecart_dh": 20,
+      "conseille_dh": 173,
+      "ecart_dh": 27,
       "reel_pct": 3.3,
-      "conseille_pct": 3.0
+      "conseille_pct": 2.9
     },
     {
       "categorie": "communication",
       "libelle": "Communication",
       "reel_dh": 150,
-      "conseille_dh": 150,
-      "ecart_dh": 0,
+      "conseille_dh": 149,
+      "ecart_dh": 1,
       "reel_pct": 2.5,
       "conseille_pct": 2.5
     },
@@ -105,10 +105,10 @@
       "categorie": "shopping",
       "libelle": "Shopping",
       "reel_dh": 400,
-      "conseille_dh": 342,
-      "ecart_dh": 58,
+      "conseille_dh": 324,
+      "ecart_dh": 76,
       "reel_pct": 6.7,
-      "conseille_pct": 5.7
+      "conseille_pct": 5.4
     },
     {
       "categorie": "epargne",
@@ -126,10 +126,10 @@
       "categorie": "autres",
       "libelle": "Autres",
       "reel_dh": 250,
-      "conseille_dh": 156,
-      "ecart_dh": 94,
+      "conseille_dh": 130,
+      "ecart_dh": 120,
       "reel_pct": 4.2,
-      "conseille_pct": 2.6
+      "conseille_pct": 2.1
     }
   ]
 }

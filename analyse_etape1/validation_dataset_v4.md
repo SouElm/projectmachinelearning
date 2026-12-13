@@ -58,6 +58,20 @@ Les parts ci-dessous sont exprimées en % de la consommation, épargne exclue, p
 - **École.** Seules les personnes concernées paient : enfants scolarisés dans le privé, étudiants, mois de rentrée. La part est nulle en juillet et en août.
 - **Shopping et autres.** Ces postes ne viennent pas du HCP : ce sont des hypothèses du cahier des charges. Le formulaire, où les répondants sont surtout des étudiants, y consacre une part plus élevée.
 
+## 3 bis. Corrections de la version 5 (décembre 2026)
+
+Le simulateur (`generer_dataset.py`) a été corrigé après un audit des incohérences visibles dans l'application :
+
+| Point vérifié | v4 simulée | v5 simulée | Formulaire réel |
+|---|---|---|---|
+| Logé par la famille et logement > 0 | environ 50 % | 0 % | 1,9 % |
+| Étudiants avec enfants | 0 | 8 personnes | présents |
+| Salariés sous le SMIG (temps partiel, informel) | 0 | 23 personnes | présents |
+| Salarié sans enfant avec « École et formation » > 0 | — | 17 % | 41 % |
+
+- Le poste « École » s'appelle désormais **« École et formation »** : dans le formulaire, 41 % des salariés sans enfant y déclarent des formations.
+- Effet sur les modèles (test réel) : R² de la répartition de 0,015 à 0,049, AUC du risque de 0,58 à 0,62. Les scores sur données réelles restent faibles (39 répondants).
+
 ## 4. Lecture du formulaire
 
 - Les 45 réponses donnent 39 personnes et 138 lignes. Le détail des rejets est dans `journal_rejets_formulaire.csv`.

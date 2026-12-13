@@ -96,7 +96,9 @@ export function construireRecommandations({
         titre: ecarts.length > 1 ? 'Postes au-dessus de la répartition typique' : 'Poste au-dessus de la répartition typique',
         texte:
           ecarts.map((l) => `• ${l.libelle} : ${dh(l.reel_dh)} réels contre ${dh(l.conseille_dh)} estimés (${dh(l.ecart_dh, { signe: true })})`).join('\n') +
-          `\nCe sont les postes où un ajustement libérerait le plus d'épargne.`,
+          (ecarts.length > 1
+            ? "\nCe sont les postes où un ajustement libérerait le plus d'épargne."
+            : "\nC'est le poste où un ajustement libérerait le plus d'épargne."),
         ecran: '/prediction',
       });
     }

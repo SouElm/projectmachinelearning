@@ -146,7 +146,7 @@ Le script vérifie notamment les points suivants :
 
 ## Limites connues
 
-- L'alerte de risque est peu fiable sur les données réelles (AUC de 0,58). L'application l'affiche comme une estimation du modèle,
+- L'alerte de risque est peu fiable sur les données réelles (AUC de 0,62). L'application l'affiche comme une estimation du modèle,
   à côté de l'épargne réellement constatée.
 - Pour un APK autonome (hors Expo Go) qui appelle l'API en `http://`, il faut autoriser le trafic en clair sur Android,
   par exemple avec `expo-build-properties` (`android.usesCleartextTraffic: true`), ou servir l'API en HTTPS.

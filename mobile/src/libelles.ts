@@ -15,7 +15,7 @@ export const LIBELLES_CATEGORIES: Record<Categorie, string> = {
   alimentation: 'Alimentation',
   logement: 'Logement',
   transport: 'Transport',
-  ecole: 'École',
+  ecole: 'École et formation',
   sante: 'Santé',
   communication: 'Communication',
   shopping: 'Shopping',

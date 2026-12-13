@@ -1,4 +1,9 @@
-"""Génère la dataset simulée v4 : 300 personnes x 12 mois de 2026, en montants DH.
+"""Génère la dataset simulée v5 : 300 personnes x 12 mois de 2026, en montants DH.
+
+v5 (corrections après comparaison avec le formulaire réel) :
+- logé par la famille : logement nul (la v4 faisait payer 300 à 800 DH à une personne sur deux) ;
+- 7 % des étudiants ont des enfants (alimentation, école publique, santé en conséquence) ;
+- 7 % des salariés gagnent moins que le SMIG (temps partiel, informel, stage).
 
 Principe : chaque dépense est calculée en DH selon la ville, la situation et le mois,
 puis convertie en part du revenu. L'épargne est ce qui reste (revenu - dépenses) ;
@@ -60,8 +65,13 @@ def tirer_personnes(rng):
         p = dict(user_id=uid, ville=ville)
         if rng.random() < 0.36:
             p["profil"] = "etudiant"
-            p["enfants"] = 0
-            p["adultes"] = 1
+            # v5 : quelques étudiants sont parents (2 répondants sur 24 dans le formulaire)
+            if rng.random() < 0.07:
+                p["enfants"] = int(rng.choice([1, 2], p=[0.7, 0.3]))
+                p["adultes"] = 2 if rng.random() < 0.5 else 1
+            else:
+                p["enfants"] = 0
+                p["adultes"] = 1
             f_ville = 1.15 if ville in ("Casablanca", "Rabat") else 1.0
             # bourse (Minhaty) + aide familiale + petits boulots
             revenu = np.clip(rng.lognormal(np.log(1800), 0.5), 600, 6000) * f_ville
@@ -76,6 +86,9 @@ def tirer_personnes(rng):
             p["adultes"] = 2 if p["enfants"] > 0 or rng.random() < 0.35 else 1
             if rng.random() < P_HAUT_REVENU.get(ville, 0.05):   # cadres supérieurs, libéraux
                 revenu = np.clip(rng.lognormal(np.log(32000), 0.4), 18000, 90000)
+            elif rng.random() < 0.07:
+                # v5 : temps partiel, emploi informel ou stage, sous le SMIG (2 répondants à 1 000 DH)
+                revenu = rng.uniform(1000, SMIG_NET)
             else:
                 revenu = np.clip(rng.lognormal(np.log(sal_med), 0.55), SMIG_NET, 40000)
             if p["adultes"] == 2 and rng.random() < 0.35:   # deuxième revenu dans le foyer
@@ -116,9 +129,10 @@ def depenses_mois(p, m, revenu, rng):
     # --- Logement (loyer ou mensualité + eau/électricité/gaz)
     st = p["statut_log"]
     if st == "famille":
-        # la moitié participe aux frais de la maison (salariés surtout)
-        participe = p["user_id"] % 2 == 0 or (not etu and p["user_id"] % 3 == 0)
-        d["logement"] = rng.uniform(300, 800) * (0.5 if etu else 1) if participe else 0.0
+        # v5 : logé par la famille = pas de loyer ni de charges (définition de loge_famille).
+        # La v4 faisait participer une personne sur deux (300 à 800 DH) : le formulaire réel
+        # donne un logement nul dans 98 % des mois (16 répondants logés par leur famille).
+        d["logement"] = 0.0
     elif st == "cite_u":
         d["logement"] = rng.uniform(100, 200)
     elif etu:
@@ -138,6 +152,7 @@ def depenses_mois(p, m, revenu, rng):
     # --- Alimentation (loi d'Engel : la part baisse quand le revenu par UC monte)
     if etu:
         base = 950 * (revenu / 2000) ** 0.4 if st != "famille" else rng.uniform(300, 600)
+        base *= uc                                     # v5 : étudiant parent, foyer plus grand
     else:
         base = 1650 * uc * (revenu / uc / 4000) ** 0.4
         if st == "famille":
@@ -173,6 +188,8 @@ def depenses_mois(p, m, revenu, rng):
             e = 0.0
         if m == 9:
             e += rng.uniform(200, 500)                 # inscription, polycopiés
+        if p["enfants"] and m not in (7, 8):           # v5 : enfants d'étudiant, école publique
+            e += p["enfants"] * (rng.uniform(80, 150) + (rng.uniform(400, 900) if m == 9 else 0))
     elif p["enfants"]:
         frais = (ecole_priv * (revenu / sal_med) ** 0.3 if p["ecole_privee"]
                  else rng.uniform(80, 150))
@@ -186,7 +203,7 @@ def depenses_mois(p, m, revenu, rng):
     d["ecole"] = e * p["k"]["ecole"]
 
     # --- Santé (reste à charge après AMO)
-    s = (rng.uniform(50, 200) if etu else 100 + 0.025 * revenu + 80 * p["enfants"])
+    s = (rng.uniform(50, 200) + 80 * p["enfants"] if etu else 100 + 0.025 * revenu + 80 * p["enfants"])
     d["sante"] = s * p["k"]["sante"]
 
     # --- Communication (forfaits mobiles, internet)

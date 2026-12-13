@@ -1,42 +1,42 @@
 {
-  "date_entrainement": "2026-12-06T14:17:30",
+  "date_entrainement": "2026-12-13T13:16:36",
   "versions": {
     "scikit-learn": "1.9.1",
-    "pandas": "3.0.5",
-    "numpy": "2.5.3"
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
   },
   "modele_repartition": {
     "algorithme": "SVM (SVR)",
-    "hyperparametres": "{'C': 30, 'epsilon': 0.5, 'gamma': 0.05}",
+    "hyperparametres": "{'C': 100, 'epsilon': 0.5, 'gamma': 0.02}",
     "test": {
-      "MAE": 3.679308471561288,
-      "RMSE": 7.24230642162713,
-      "R²": 0.45410799079032227,
-      "écart total en DH par mois": 3246.5996615404642
+      "MAE": 3.265661212230562,
+      "RMSE": 6.675209625729787,
+      "R²": 0.48624854908975007,
+      "écart total en DH par mois": 2903.763182678762
     },
     "test_reel": {
-      "MAE": 8.46008033443564,
-      "RMSE": 12.64209535286938,
-      "R²": 0.015251190745444133,
-      "écart total en DH par mois": 5919.084418300979
+      "MAE": 7.989144705049218,
+      "RMSE": 12.324873253283323,
+      "R²": 0.04884959100868212,
+      "écart total en DH par mois": 5211.211355495073
     }
   },
   "modele_risque": {
     "algorithme": "Forêt aléatoire",
-    "hyperparametres": "{'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 3}",
+    "hyperparametres": "{'max_depth': None, 'max_features': 0.5, 'min_samples_leaf': 1}",
     "test": {
-      "exactitude": 0.8016666666666666,
-      "précision": 0.8421052631578947,
-      "rappel": 0.8080808080808081,
-      "F1": 0.8247422680412371,
-      "AUC": 0.8761964531195301
+      "exactitude": 0.8658333333333333,
+      "précision": 0.8977900552486188,
+      "rappel": 0.8819538670284939,
+      "F1": 0.8898015058179329,
+      "AUC": 0.928829737040304
     },
     "test_reel": {
-      "exactitude": 0.5434782608695652,
-      "précision": 0.5753424657534246,
-      "rappel": 0.5675675675675675,
-      "F1": 0.5714285714285714,
-      "AUC": 0.5800253378378379
+      "exactitude": 0.6376811594202898,
+      "précision": 0.6538461538461539,
+      "rappel": 0.6891891891891891,
+      "F1": 0.6710526315789473,
+      "AUC": 0.6186655405405406
     }
   },
   "entrees": [
