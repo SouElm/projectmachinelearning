@@ -15,7 +15,6 @@ import {
   ErreurAvecReessai,
   Indicateur,
   LigneIndicateurs,
-  MentionIndicatif,
   Message,
   ProfilRequis,
   Texte,
@@ -48,7 +47,6 @@ export default function EcranGroupe() {
 
   return (
     <Ecran onActualiser={recharger} actualisation={conseil.chargement && !!c}>
-      <MentionIndicatif />
       {conseil.erreur ? <ErreurAvecReessai message={conseil.erreur} onReessayer={recharger} /> : null}
       {!groupe && conseil.chargement ? <Chargement /> : null}
 
@@ -59,8 +57,8 @@ export default function EcranGroupe() {
             <View style={[s.source, { backgroundColor: selonDepenses ? couleurs.succesFond : couleurs.infoFond }]}>
               <Text style={{ color: selonDepenses ? couleurs.succes : couleurs.info, fontSize: 13 }}>
                 {selonDepenses
-                  ? `✓ D'après vos dépenses réelles de ${nomMois(profil.mois).toLowerCase()} (source : ${groupe.source}). C'est l'estimation la plus fiable.`
-                  : `ⓘ Estimé à partir de votre profil (source : ${groupe.source}). Saisissez vos dépenses pour une estimation plus fiable.`}
+                  ? `✓ D'après vos dépenses réelles de ${nomMois(profil.mois).toLowerCase()}. C'est l'estimation la plus fiable.`
+                  : `ⓘ Estimé à partir de votre profil. Saisissez vos dépenses pour une estimation plus fiable.`}
               </Text>
             </View>
             {!selonDepenses ? (

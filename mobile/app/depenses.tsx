@@ -19,7 +19,6 @@ import {
   ErreurAvecReessai,
   Indicateur,
   LigneIndicateurs,
-  MentionIndicatif,
   Message,
   ProfilRequis,
   Texte,
@@ -162,7 +161,7 @@ export default function EcranDepenses() {
     <Ecran>
       <Titre>Dépenses réelles — {nomMois(mois)} 2026</Titre>
       <Texte secondaire>
-        Saisissez vos dépenses du mois et, si vous voulez, un budget par catégorie. L'épargne réelle est calculée par l'API : revenu − dépenses.
+        Saisissez vos dépenses du mois et, si vous voulez, un budget par catégorie. Épargne réelle = revenu − dépenses.
         Pour un autre mois, changez le mois dans l'écran Profil.
       </Texte>
 
@@ -226,7 +225,6 @@ export default function EcranDepenses() {
 
       {analyse ? (
         <>
-          <MentionIndicatif />
           <LigneIndicateurs>
             <Indicateur libelle="Total des dépenses" valeur={dh(analyse.total_depenses_dh)} />
             <Indicateur libelle="Épargne réelle" valeur={dh(analyse.epargne_reelle_dh)} detail={`${pct(analyse.epargne_reelle_pct)} du revenu`} />
@@ -282,7 +280,7 @@ export default function EcranDepenses() {
             <Text style={st.texte}>
               <Text style={{ fontWeight: '700' }}>{analyse.groupe_selon_depenses.nom}</Text> — {analyse.groupe_selon_depenses.description}
             </Text>
-            <Bouton titre="Voir mon profil (K-Means)" icone="people-outline" variante="secondaire" onPress={() => router.navigate('/groupe')} />
+            <Bouton titre="Voir mon profil" icone="people-outline" variante="secondaire" onPress={() => router.navigate('/groupe')} />
           </Carte>
 
           {enregistre ? (

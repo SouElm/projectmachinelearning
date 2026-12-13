@@ -15,7 +15,7 @@ const onglets: { nom: string; titre: string; libelle: string; icone: NomIcone }[
   { nom: 'conseil', titre: 'Conseil du mois', libelle: 'Conseil', icone: 'pie-chart-outline' },
   { nom: 'depenses', titre: 'Mes dépenses et budgets', libelle: 'Dépenses', icone: 'receipt-outline' },
   { nom: 'calendrier', titre: 'Calendrier 2026', libelle: 'Calendrier', icone: 'calendar-outline' },
-  { nom: 'groupe', titre: 'Mon profil (K-Means)', libelle: 'Groupe', icone: 'people-outline' },
+  { nom: 'groupe', titre: 'Mon profil', libelle: 'Groupe', icone: 'people-outline' },
   { nom: 'historique', titre: 'Historique', libelle: 'Historique', icone: 'time-outline' },
 ];
 

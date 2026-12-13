@@ -11,7 +11,6 @@ import {
   ErreurAvecReessai,
   Indicateur,
   LigneIndicateurs,
-  MentionIndicatif,
   Message,
   ProfilRequis,
   Texte,
@@ -40,7 +39,6 @@ export default function EcranConseil() {
         {profil.enfants} enfant{profil.enfants > 1 ? 's' : ''}
         {profil.loge_famille ? ' · chez la famille' : ''}
       </Texte>
-      <MentionIndicatif />
 
       {erreur ? <ErreurAvecReessai message={erreur} onReessayer={recharger} /> : null}
       {!c && chargement ? <Chargement texte="Calcul du conseil…" /> : null}
@@ -63,8 +61,7 @@ export default function EcranConseil() {
               titre="Alerte : mois à risque pour l'épargne"
               texte={
                 `Pour les profils comme le vôtre, l'épargne passe souvent sous ${pctSimple(seuil)} du revenu en ${c.nom_mois} ` +
-                `(probabilité estimée : ${probabilite(c.probabilite_risque)}). Prévoyez une réserve ou réduisez le shopping et les sorties. ` +
-                "C'est un indicateur, pas une certitude : il est peu fiable sur les données réelles."
+                `(probabilité estimée : ${probabilite(c.probabilite_risque)}). Prévoyez une réserve ou réduisez le shopping et les sorties.`
               }
             />
           ) : (
@@ -73,8 +70,7 @@ export default function EcranConseil() {
               icone="checkmark-circle-outline"
               titre="Pas d'alerte ce mois-ci"
               texte={
-                `Probabilité estimée que l'épargne passe sous ${pctSimple(seuil)} du revenu : ${probabilite(c.probabilite_risque)}. ` +
-                "C'est un indicateur, pas une certitude."
+                `Probabilité estimée que l'épargne passe sous ${pctSimple(seuil)} du revenu : ${probabilite(c.probabilite_risque)}.`
               }
             />
           )}
@@ -84,14 +80,14 @@ export default function EcranConseil() {
               type="info"
               icone="location-outline"
               titre="Ville non reconnue"
-              texte="La prédiction ignore l'effet de la ville."
+              texte="Le conseil ne tient pas compte de votre ville."
             />
           ) : null}
 
           <LigneIndicateurs>
             <Indicateur libelle="Revenu du mois" valeur={dh(profil.salaire)} />
             <Indicateur libelle="Épargne typique" valeur={dh(c.montants_dh.epargne)} detail={`${pct(c.parts_pct.epargne)} du revenu`} />
-            <Indicateur libelle="Probabilité de mois à risque" valeur={probabilite(c.probabilite_risque)} detail="Indicateur" />
+            <Indicateur libelle="Probabilité de mois à risque" valeur={probabilite(c.probabilite_risque)} />
           </LigneIndicateurs>
 
           <Carte titre="Répartition typique des profils comme le vôtre" sousTitre="Montant par mois et part du revenu, du plus grand au plus petit poste.">
@@ -106,11 +102,7 @@ export default function EcranConseil() {
                 }))}
             />
             <Texte secondaire>
-              {'\n'}Total : {dh(categories.reduce((t, k) => t + c.montants_dh[k], 0))} pour un revenu de {dh(profil.salaire)} (écart dû aux arrondis).
-            </Texte>
-            <Texte secondaire>
-              Logement, transport et école sont les postes les moins bien prédits : le modèle ne sait pas si vous êtes locataire, si vous
-              avez une voiture, ni si vos enfants sont dans le privé.
+              {'\n'}Total : {dh(categories.reduce((t, k) => t + c.montants_dh[k], 0))} pour un revenu de {dh(profil.salaire)}.
             </Texte>
           </Carte>
         </>

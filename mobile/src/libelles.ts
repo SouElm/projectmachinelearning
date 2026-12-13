@@ -37,7 +37,3 @@ export function libelleVille(v: string): string {
 export function libelleStatut(p: string): string {
   return p === 'etudiant' ? 'Étudiant(e)' : 'Salarié(e)';
 }
-
-export const MENTION_INDICATIF =
-  'Indicatif, appris sur des données marocaines 2026 simulées et calibrées sur le HCP et un formulaire ; ' +
-  "ce n'est pas un conseil financier personnalisé.";

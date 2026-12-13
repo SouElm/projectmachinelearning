@@ -56,10 +56,10 @@ export function creerClientApi(adresse: string, delaiMs = DELAI_MS) {
     const { data, error, response } = resultat;
     if (response.status === 422) {
       const details = traduireErreur422(error);
-      throw new ErreurApi('validation', `Saisie refusée par l'API :\n${details.map((d) => `• ${d}`).join('\n')}`, details);
+      throw new ErreurApi('validation', `Saisie refusée :\n${details.map((d) => `• ${d}`).join('\n')}`, details);
     }
     if (!response.ok || data === undefined) {
-      throw new ErreurApi('serveur', `L'API a répondu par une erreur (code ${response.status}). Réessayez plus tard.`);
+      throw new ErreurApi('serveur', 'Le service a rencontré une erreur. Réessayez plus tard.');
     }
     return data;
   }

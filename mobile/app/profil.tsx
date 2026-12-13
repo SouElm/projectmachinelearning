@@ -1,12 +1,12 @@
 /** Écran 1 — Profil : saisie enregistrée sur l'appareil, et adresse de l'API. */
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Platform, Switch, Text, View } from 'react-native';
 
 import { creerClientApi } from '../src/api/client';
 import { messageErreur } from '../src/api/erreurs';
 import { useApp } from '../src/etat/ContexteApp';
-import { lireNombre, nombre } from '../src/format';
+import { lireNombre } from '../src/format';
 import { libelleStatut, libelleVille, nomMois } from '../src/libelles';
 import {
   Bouton,
@@ -22,10 +22,6 @@ import { couleurs } from '../src/ui/theme';
 
 const STATUTS = ['salarie', 'etudiant'] as const;
 const MOIS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
-// Intervalle d'entraînement (HANDOFF §6) : au-delà, l'API ramène la valeur dans l'intervalle.
-const SALAIRE_MIN = 600;
-const SALAIRE_MAX = 84_100;
-const ENFANTS_MAX_MODELE = 4;
 
 export default function EcranProfil() {
   const { profil, enregistrerProfil, sante, adresse, adresseEstParDefaut, changerAdresse } = useApp();
@@ -71,7 +67,7 @@ export default function EcranProfil() {
 
   return (
     <Ecran>
-      <Carte titre="Mon profil" sousTitre="Ces informations restent sur cet appareil. Elles servent à interroger l'API.">
+      <Carte titre="Mon profil" sousTitre="Ces informations restent sur cet appareil.">
         <Champ
           libelle="Revenu mensuel total (DH)"
           aide="Salaire + aides éventuelles (bourse, aide familiale)."
@@ -82,14 +78,6 @@ export default function EcranProfil() {
           value={salaire}
           onChangeText={setSalaire}
         />
-        {salaireNb !== null && salaireNb > 0 && (salaireNb < SALAIRE_MIN || salaireNb > SALAIRE_MAX) ? (
-          <Message
-            type="info"
-            icone="information-circle-outline"
-            titre="Revenu hors de l'intervalle appris"
-            texte={`Le modèle a été appris entre ${nombre(SALAIRE_MIN)} et ${nombre(SALAIRE_MAX)} DH : l'API utilisera la valeur la plus proche de cet intervalle pour estimer les parts.`}
-          />
-        ) : null}
 
         <Text style={styles.libelle}>Statut</Text>
         <Pastilles options={STATUTS} valeur={statut} onChange={setStatut} libelle={libelleStatut} />
@@ -97,7 +85,6 @@ export default function EcranProfil() {
         <Champ
           libelle="Enfants à charge"
           erreur={tentative ? erreurEnfants : null}
-          aide={enfantsNb !== null && enfantsNb > ENFANTS_MAX_MODELE ? `Le modèle a été appris jusqu'à ${ENFANTS_MAX_MODELE} enfants : l'API utilisera ${ENFANTS_MAX_MODELE}.` : undefined}
           keyboardType="number-pad"
           inputMode="numeric"
           value={enfants}
@@ -108,7 +95,7 @@ export default function EcranProfil() {
         {villes.length > 0 ? (
           <Pastilles options={villes} valeur={ville} onChange={setVille} libelle={libelleVille} />
         ) : (
-          <Texte secondaire>La liste des villes vient de l'API : elle s'affichera dès que l'API répondra.</Texte>
+          <Texte secondaire>Chargement de la liste des villes…</Texte>
         )}
         {tentative && erreurVille ? <Text style={styles.erreurChamp}>{erreurVille}</Text> : null}
 
@@ -132,7 +119,8 @@ export default function EcranProfil() {
         <Bouton titre="Enregistrer et voir le conseil" icone="save-outline" onPress={enregistrer} />
       </Carte>
 
-      <ReglageAdresse adresse={adresse} parDefaut={adresseEstParDefaut} onChanger={changerAdresse} />
+      {/* Réglage technique utile seulement sur téléphone : masqué sur le site. */}
+      {Platform.OS === 'web' ? null : <ReglageAdresse adresse={adresse} parDefaut={adresseEstParDefaut} onChanger={changerAdresse} />}
     </Ecran>
   );
 }

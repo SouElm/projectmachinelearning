@@ -17,7 +17,6 @@ import {
 } from 'react-native';
 
 import { useApp } from '../etat/ContexteApp';
-import { MENTION_INDICATIF } from '../libelles';
 import { couleurs, espace } from './theme';
 
 type NomIcone = ComponentProps<typeof Ionicons>['name'];
@@ -50,7 +49,7 @@ export function BandeauApi() {
   const { sante, verifierSante } = useApp();
   if (sante.etat !== 'erreur') return null;
   return (
-    <Message type="danger" icone="cloud-offline-outline" titre="API injoignable" texte={sante.message}>
+    <Message type="danger" icone="cloud-offline-outline" titre="Service indisponible" texte={sante.message}>
       <Bouton titre="Réessayer" icone="refresh" variante="secondaire" onPress={verifierSante} />
     </Message>
   );
@@ -96,15 +95,6 @@ export function Message({
         {texte ? <Text style={styles.texteMessage}>{texte}</Text> : null}
         {children}
       </View>
-    </View>
-  );
-}
-
-export function MentionIndicatif() {
-  return (
-    <View style={styles.mention}>
-      <Ionicons name="information-circle-outline" size={16} color={couleurs.texteSecondaire} />
-      <Text style={styles.texteMention}>{MENTION_INDICATIF}</Text>
     </View>
   );
 }
@@ -290,8 +280,6 @@ export const styles = StyleSheet.create({
   message: { flexDirection: 'row', padding: espace.m, borderRadius: 10, borderLeftWidth: 4 },
   titreMessage: { fontSize: 15, fontWeight: '700', marginBottom: 2 },
   texteMessage: { fontSize: 14, color: couleurs.texte, lineHeight: 20 },
-  mention: { flexDirection: 'row', gap: 6, alignItems: 'flex-start', paddingHorizontal: 2 },
-  texteMention: { flex: 1, fontSize: 12, fontStyle: 'italic', color: couleurs.texteSecondaire, lineHeight: 17 },
   chargement: { alignItems: 'center', padding: espace.xl, gap: espace.s },
   bouton: {
     flexDirection: 'row',

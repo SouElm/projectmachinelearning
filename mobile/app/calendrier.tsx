@@ -13,7 +13,6 @@ import {
   Chargement,
   Ecran,
   ErreurAvecReessai,
-  MentionIndicatif,
   Message,
   ProfilRequis,
   Texte,
@@ -54,7 +53,6 @@ export default function EcranCalendrier() {
       <Texte secondaire>
         Effet du Ramadan, de l'Aïd, de la rentrée et de l'été sur votre budget. Touchez un mois pour voir son conseil détaillé.
       </Texte>
-      <MentionIndicatif />
       {erreur ? <ErreurAvecReessai message={erreur} onReessayer={recharger} /> : null}
       {!donnees && chargement ? <Chargement texte="Calcul des 12 mois…" /> : null}
 
@@ -64,7 +62,7 @@ export default function EcranCalendrier() {
             type={enAlerte.length ? 'alerte' : 'succes'}
             icone={enAlerte.length ? 'warning-outline' : 'checkmark-circle-outline'}
             titre={`${enAlerte.length} mois sur 12 avec une probabilité de risque d'au moins 50 %`}
-            texte="Probabilité que l'épargne passe sous 5 % du revenu. C'est un indicateur, peu fiable sur les données réelles."
+            texte="Probabilité que l'épargne passe sous 5 % du revenu."
           />
 
           <Carte titre="Probabilité de mois à risque">

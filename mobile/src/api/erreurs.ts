@@ -82,6 +82,10 @@ export function traduireErreur422(corps: unknown): string[] {
 }
 
 export function erreurInjoignable(adresse: string): ErreurApi {
+  // Sur le site (navigateur), un message simple pour les visiteurs.
+  if (typeof document !== 'undefined') {
+    return new ErreurApi('injoignable', 'Le service est momentanément indisponible. Réessayez dans un instant.');
+  }
   return new ErreurApi(
     'injoignable',
     `Impossible de joindre l'API (${adresse}). Vérifiez qu'elle est lancée avec --host 0.0.0.0, ` +
