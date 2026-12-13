@@ -1,17 +1,17 @@
 # Application — Mon budget (Maroc 2026)
 
-API Python et prototype Streamlit au-dessus des modèles entraînés dans les notebooks 03 et 04.
+API Python et prototype Streamlit au-dessus des modèles entraînés dans les notebooks 03, 04 et 05.
 
 ## Contenu
 
 ```
-api.py                 API FastAPI (/sante, /profils, /predire, /predire_annee, /analyser)
+api.py                 API FastAPI (/sante, /profils, /predire, /predire_annee, /analyser, /risque_personnalise)
 service.py             logique commune à l'API et à Streamlit (chargement des modèles, prédiction, analyse)
 app.py                 prototype Streamlit (5 onglets)
 preparation.py         module requis pour charger les modèles (créé par le notebook 03)
-modeles/               modèles entraînés (notebooks 03 et 04) + profils.json + métadonnées
-04_kmeans_profils.ipynb  notebook du bonus K-Means (crée modele_profils.joblib et profils.json)
-tests/test_api.py      8 tests de l'API
+risque_perso.py        module requis pour le risque personnalisé (créé par le notebook 05)
+modeles/               modèles entraînés (notebooks 03, 04 et 05) + profils.json + métadonnées
+tests/test_api.py      12 tests de l'API
 docs/openapi.json      contrat de l'API (pour générer le client mobile)
 docs/exemples/         exemples réels de requêtes et de réponses
 HANDOFF.md             guide pour construire l'application mobile avec Claude Code
@@ -40,5 +40,5 @@ python -m pytest -q tests
 
 ## Régénérer les modèles
 
-Exécuter `03_modelisation.ipynb`, puis `04_kmeans_profils.ipynb`, dans le dossier qui contient `dataset_final_maroc_v4.csv`.
-Copier ensuite `preparation.py` et le dossier `modeles/` ici.
+Exécuter `03_modelisation.ipynb`, puis `04_kmeans_profils.ipynb` et `05_risque_personnalise.ipynb` (à la racine du projet), dans le dossier qui contient `dataset_final_maroc_v4.csv`.
+Copier ensuite `preparation.py`, `risque_perso.py` et le dossier `modeles/` ici.

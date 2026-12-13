@@ -133,7 +133,7 @@ alors qu'Expo SDK 58 utilise TypeScript 6.
 
 ```bash
 npm run typecheck                         # types de l'application et du script
-npm run verifier                          # 24 vérifications contre l'API réelle (http://localhost:8000)
+npm run verifier                          # 27 vérifications contre l'API réelle (http://localhost:8000)
 npm run verifier -- http://192.168.1.20:8000
 DETAIL=1 npm run verifier                 # affiche aussi les conseils générés
 ```
