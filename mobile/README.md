@@ -75,9 +75,9 @@ Une estimation ne remplit jamais un champ de dépense.
 | Profil | `/sante` (villes) |
 | Dépenses, Tableau de bord | `/analyser` (sans budgets) |
 | Prédiction | `/predire`, `/predire_annee` |
-| Risque | `/predire_annee`, et `/analyser` pour les mois enregistrés |
+| Risque | `/predire_annee` (profils comme le vôtre), `/risque_personnalise` (d'après vos dépenses), `/analyser` pour les mois enregistrés |
 | Profil type | `/predire`, `/analyser`, `/profils` |
-| Conseils | `/predire`, `/predire_annee`, `/analyser` |
+| Conseils | `/predire`, `/predire_annee`, `/analyser`, `/risque_personnalise` |
 
 ## Comptes et données
 
@@ -146,7 +146,7 @@ Le script vérifie notamment les points suivants :
 
 ## Limites connues
 
-- L'alerte de risque est peu fiable sur les données réelles (AUC de 0,62). L'application l'affiche comme une estimation du modèle,
+- Le risque « profils comme le vôtre » est peu fiable sur les données réelles (AUC de 0,62) ; le risque « d'après vos dépenses » l'est davantage (AUC de 0,81). L'application l'affiche comme une estimation du modèle,
   à côté de l'épargne réellement constatée.
 - Pour un APK autonome (hors Expo Go) qui appelle l'API en `http://`, il faut autoriser le trafic en clair sur Android,
   par exemple avec `expo-build-properties` (`android.usesCleartextTraffic: true`), ou servir l'API en HTTPS.

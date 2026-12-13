@@ -127,9 +127,9 @@ async function main() {
   );
   const avecReel = construireRecommandations({ conseil: conseilMai, annee: anneeProfil, analyse, seuil: sante.seuil_risque_pct });
   verifier(
-    'Conseils avec dépenses : constat réel, comparaison et estimation de mai (risque, Aïd)',
+    "Conseils avec dépenses : constat réel et événement de mai, pas d'estimation du risque d'un mois déjà saisi",
     ['reel-ok', 'reel-risque', 'reel-depassement'].some((id) => avecReel.some((r) => r.id === id)) &&
-      avecReel.some((r) => r.id === 'estimation-risque') &&
+      !avecReel.some((r) => r.id === 'estimation-risque' || r.id === 'estimation-sans-risque') &&
       avecReel.some((r) => r.id === 'estimation-evenement'),
     avecReel.map((r) => r.id).join(', '),
   );
@@ -141,6 +141,31 @@ async function main() {
     !!postes && postes.texte.includes('Shopping') && !/Logement|Transport|École/.test(postes.texte),
     postes?.texte.split('\n')[0],
   );
+
+  // ---- Risque d'après les dépenses saisies (/risque_personnalise, notebook 05)
+  const econome = { alimentation: 1500, logement: 1200, transport: 200, communication: 100 }; // épargne 50 %
+  const serre = { alimentation: 2300, logement: 2000, transport: 500, ecole: 400, sante: 200, communication: 150, shopping: 300, autres: 150 };
+  const rEconome = await api.risquePersonnalise({ ...PROFIL, mois_saisis: [{ mois: 11, depenses: econome }] });
+  const rSerre = await api.risquePersonnalise({ ...PROFIL, mois_saisis: [{ mois: 11, depenses: serre }] });
+  const estimes = (r: typeof rEconome) => r.mois.filter((m) => m.source === 'estimation').map((m) => m.probabilite_risque ?? 0);
+  verifier(
+    'Risque personnalisé : mois saisi = réel, 11 autres mois estimés',
+    rEconome.mois[10].source === 'reel' && rEconome.mois[10].probabilite_risque === null && estimes(rEconome).length === 11,
+    `novembre : épargne réelle ${rEconome.mois[10].epargne_pct} %`,
+  );
+  verifier(
+    "Risque personnalisé : même profil, il suit les dépenses (épargne 50 % → faible, 0 % → élevé)",
+    Math.max(...estimes(rEconome)) < 0.2 && Math.min(...estimes(rSerre)) > 0.5,
+    `max ${probabilite(Math.max(...estimes(rEconome)))} contre min ${probabilite(Math.min(...estimes(rSerre)))}`,
+  );
+  const conseilJanv = await api.predire({ ...PROFIL, mois: 1 });
+  const avecPerso = construireRecommandations({ conseil: conseilJanv, annee: anneeProfil, analyse: null, seuil: sante.seuil_risque_pct, perso: rEconome });
+  verifier(
+    "Conseils : le risque d'après vos dépenses remplace celui des profils comme le vôtre",
+    avecPerso.some((r) => r.id === 'perso-sans-risque') && !avecPerso.some((r) => r.id.startsWith('estimation-risque') || r.id === 'estimation-autres-mois'),
+    avecPerso.map((r) => r.id).join(', '),
+  );
+
   if (process.env.DETAIL) {
     for (const r of avecReel) console.log(`   [${r.source}] ${r.titre}\n     ${r.texte.replace(/\n/g, '\n     ')}`);
   }

@@ -23,11 +23,24 @@ export default function EcranConseils() {
   const seuil = useSeuil();
   const conseil = useRequete(profil ? () => api.predire({ ...corpsProfil(profil), mois }) : null, [api, profil, mois]);
   const annee = useRequete(profil ? () => api.predireAnnee(corpsProfil(profil)) : null, [api, profil]);
+  const saisis = Object.values(moisEnregistres);
+  const perso = useRequete(
+    profil && saisis.length
+      ? () => api.risquePersonnalise({ ...corpsProfil(profil), mois_saisis: saisis.map((e) => ({ mois: e.mois, depenses: e.depenses })) })
+      : null,
+    [api, profil, moisEnregistres],
+  );
 
   if (!profil) return <ProfilRequis />;
 
   const recommandations = conseil.donnees
-    ? construireRecommandations({ conseil: conseil.donnees, annee: annee.donnees, analyse: analyseDuMois(mois), seuil })
+    ? construireRecommandations({
+        conseil: conseil.donnees,
+        annee: annee.donnees,
+        analyse: analyseDuMois(mois),
+        seuil,
+        perso: saisis.length ? perso.donnees : null,
+      })
     : [];
 
   return (
@@ -35,6 +48,7 @@ export default function EcranConseils() {
       onActualiser={() => {
         conseil.recharger();
         annee.recharger();
+        perso.recharger();
       }}
       actualisation={conseil.chargement && !!conseil.donnees}
     >

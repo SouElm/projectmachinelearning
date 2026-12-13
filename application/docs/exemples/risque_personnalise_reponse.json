@@ -1,0 +1,115 @@
+{
+  "mois_saisis": [
+    11
+  ],
+  "mois": [
+    {
+      "mois": 1,
+      "nom_mois": "janvier",
+      "evenement": null,
+      "source": "estimation",
+      "epargne_pct": 5.6,
+      "probabilite_risque": 0.38,
+      "a_risque": false
+    },
+    {
+      "mois": 2,
+      "nom_mois": "février",
+      "evenement": "Début du Ramadan (19 février)",
+      "source": "estimation",
+      "epargne_pct": 5.0,
+      "probabilite_risque": 0.62,
+      "a_risque": true
+    },
+    {
+      "mois": 3,
+      "nom_mois": "mars",
+      "evenement": "Fin du Ramadan et Aïd al-Fitr (21 mars)",
+      "source": "estimation",
+      "epargne_pct": 0.4,
+      "probabilite_risque": 0.882,
+      "a_risque": true
+    },
+    {
+      "mois": 4,
+      "nom_mois": "avril",
+      "evenement": null,
+      "source": "estimation",
+      "epargne_pct": 5.5,
+      "probabilite_risque": 0.383,
+      "a_risque": false
+    },
+    {
+      "mois": 5,
+      "nom_mois": "mai",
+      "evenement": "Aïd al-Adha (27 mai)",
+      "source": "estimation",
+      "epargne_pct": 0.6,
+      "probabilite_risque": 0.877,
+      "a_risque": true
+    },
+    {
+      "mois": 6,
+      "nom_mois": "juin",
+      "evenement": null,
+      "source": "estimation",
+      "epargne_pct": 6.6,
+      "probabilite_risque": 0.257,
+      "a_risque": false
+    },
+    {
+      "mois": 7,
+      "nom_mois": "juillet",
+      "evenement": "Été (vacances)",
+      "source": "estimation",
+      "epargne_pct": 5.4,
+      "probabilite_risque": 0.422,
+      "a_risque": false
+    },
+    {
+      "mois": 8,
+      "nom_mois": "août",
+      "evenement": "Été (vacances)",
+      "source": "estimation",
+      "epargne_pct": 5.5,
+      "probabilite_risque": 0.387,
+      "a_risque": false
+    },
+    {
+      "mois": 9,
+      "nom_mois": "septembre",
+      "evenement": "Rentrée scolaire",
+      "source": "estimation",
+      "epargne_pct": 1.3,
+      "probabilite_risque": 0.858,
+      "a_risque": true
+    },
+    {
+      "mois": 10,
+      "nom_mois": "octobre",
+      "evenement": null,
+      "source": "estimation",
+      "epargne_pct": 5.5,
+      "probabilite_risque": 0.384,
+      "a_risque": false
+    },
+    {
+      "mois": 11,
+      "nom_mois": "novembre",
+      "evenement": null,
+      "source": "reel",
+      "epargne_pct": 8.3,
+      "probabilite_risque": null,
+      "a_risque": false
+    },
+    {
+      "mois": 12,
+      "nom_mois": "décembre",
+      "evenement": null,
+      "source": "estimation",
+      "epargne_pct": 5.5,
+      "probabilite_risque": 0.4,
+      "a_risque": false
+    }
+  ]
+}

@@ -159,6 +159,44 @@
           }
         }
       }
+    },
+    "/risque_personnalise": {
+      "post": {
+        "summary": "Risque des 12 mois d'après les dépenses déjà saisies",
+        "operationId": "risque_personnalise_risque_personnalise_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeRisquePerso"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseRisquePerso"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -484,6 +522,76 @@
         ],
         "title": "DemandeMois"
       },
+      "DemandeRisquePerso": {
+        "properties": {
+          "salaire": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Salaire",
+            "description": "Revenu mensuel total en DH (aides comprises)",
+            "examples": [
+              6000
+            ]
+          },
+          "profil": {
+            "type": "string",
+            "enum": [
+              "etudiant",
+              "salarie"
+            ],
+            "title": "Profil",
+            "examples": [
+              "salarie"
+            ]
+          },
+          "enfants": {
+            "type": "integer",
+            "maximum": 15.0,
+            "minimum": 0.0,
+            "title": "Enfants",
+            "default": 0,
+            "examples": [
+              2
+            ]
+          },
+          "ville": {
+            "type": "string",
+            "title": "Ville",
+            "description": "Agadir, Autre, Casablanca, Fes, Marrakech, Meknes, Oujda, Rabat, Tanger (une autre valeur est acceptée et traitée comme ville inconnue)",
+            "examples": [
+              "Fes"
+            ]
+          },
+          "loge_famille": {
+            "type": "boolean",
+            "title": "Loge Famille",
+            "description": "Vit chez sa famille, sans loyer",
+            "default": false,
+            "examples": [
+              false
+            ]
+          },
+          "mois_saisis": {
+            "items": {
+              "$ref": "#/components/schemas/MoisSaisi"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Mois Saisis",
+            "description": "Mois dont les dépenses réelles sont connues (un mois au plus une fois)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "salaire",
+          "profil",
+          "ville",
+          "mois_saisis"
+        ],
+        "title": "DemandeRisquePerso"
+      },
       "Depenses": {
         "properties": {
           "alimentation": {
@@ -768,6 +876,29 @@
         ],
         "title": "LigneAnalyse",
         "description": "Les trois derniers champs ne sont présents que si un budget est fixé pour la catégorie."
+      },
+      "MoisSaisi": {
+        "properties": {
+          "mois": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Mois",
+            "examples": [
+              11
+            ]
+          },
+          "depenses": {
+            "$ref": "#/components/schemas/Depenses",
+            "description": "Dépenses réelles du mois en DH"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mois",
+          "depenses"
+        ],
+        "title": "MoisSaisi"
       },
       "MontantsDh": {
         "properties": {
@@ -1095,6 +1226,95 @@
           "groupe"
         ],
         "title": "ReponsePredire"
+      },
+      "ReponseRisquePerso": {
+        "properties": {
+          "mois_saisis": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Mois Saisis"
+          },
+          "mois": {
+            "items": {
+              "$ref": "#/components/schemas/RisqueMois"
+            },
+            "type": "array",
+            "title": "Mois"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mois_saisis",
+          "mois"
+        ],
+        "title": "ReponseRisquePerso"
+      },
+      "RisqueMois": {
+        "properties": {
+          "mois": {
+            "type": "integer",
+            "title": "Mois"
+          },
+          "nom_mois": {
+            "type": "string",
+            "title": "Nom Mois"
+          },
+          "evenement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evenement"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "reel",
+              "estimation"
+            ],
+            "title": "Source",
+            "description": "reel : mois saisi ; estimation : modèle du notebook 05"
+          },
+          "epargne_pct": {
+            "type": "number",
+            "title": "Epargne Pct",
+            "description": "Épargne réelle (mois saisi) ou épargne prévue (estimation), en % du revenu"
+          },
+          "probabilite_risque": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probabilite Risque",
+            "description": "Probabilité que l'épargne passe sous le seuil ; null pour un mois saisi"
+          },
+          "a_risque": {
+            "type": "boolean",
+            "title": "A Risque",
+            "description": "Mois saisi : épargne réelle < seuil. Estimation : probabilité >= 0,5"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mois",
+          "nom_mois",
+          "evenement",
+          "source",
+          "epargne_pct",
+          "probabilite_risque",
+          "a_risque"
+        ],
+        "title": "RisqueMois"
       },
       "Sante": {
         "properties": {

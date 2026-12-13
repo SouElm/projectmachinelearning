@@ -24,6 +24,8 @@ EXEMPLES = {
     "predire_annee_reponse.json": client.post("/predire_annee", json=PROFIL),
     "analyser_reponse.json": client.post("/analyser", json=PROFIL | {"mois": 5, "depenses": DEPENSES,
                                                                       "budgets": {"alimentation": 1800, "epargne": 600}}),
+    "risque_personnalise_reponse.json": client.post("/risque_personnalise", json=PROFIL | {
+        "mois_saisis": [{"mois": 11, "depenses": DEPENSES}]}),
     "erreur_422.json": client.post("/predire", json=PROFIL | {"mois": 13}),
 }
 

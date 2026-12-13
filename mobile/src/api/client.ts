@@ -9,11 +9,13 @@ import { ErreurApi, erreurInjoignable, traduireErreur422 } from './erreurs';
 import type { paths } from './schema';
 import type {
   DemandeAnalyse,
+  DemandeRisquePerso,
   DemandeMois,
   FicheProfil,
   Profil,
   ReponseAnalyse,
   ReponseAnnee,
+  ReponseRisquePerso,
   ReponsePredire,
   Sante,
 } from './types';
@@ -71,6 +73,8 @@ export function creerClientApi(adresse: string, delaiMs = DELAI_MS) {
     predire: (corps: DemandeMois): Promise<ReponsePredire> => executer(() => client.POST('/predire', { body: corps })),
     predireAnnee: (corps: Profil): Promise<ReponseAnnee> => executer(() => client.POST('/predire_annee', { body: corps })),
     analyser: (corps: DemandeAnalyse): Promise<ReponseAnalyse> => executer(() => client.POST('/analyser', { body: corps })),
+    risquePersonnalise: (corps: DemandeRisquePerso): Promise<ReponseRisquePerso> =>
+      executer(() => client.POST('/risque_personnalise', { body: corps })),
   };
 }
 

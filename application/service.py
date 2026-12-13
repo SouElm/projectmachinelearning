@@ -3,7 +3,8 @@
 Modèles utilisés (dossier modeles/, produits par les notebooks 03 et 04) :
 - modele_repartition.joblib : SVR, prédit les 9 parts du salaire (somme = 100 %) ;
 - modele_risque.joblib      : forêt aléatoire, probabilité que le mois soit à risque ;
-- modele_profils.joblib     : K-Means (bonus), profil de comportement budgétaire.
+- modele_profils.joblib     : K-Means (bonus), profil de comportement budgétaire ;
+- modele_risque_perso.joblib : risque d'après les dépenses saisies (notebook 05).
 Chaque modèle contient son prétraitement : on lui passe directement les saisies.
 """
 from __future__ import annotations
@@ -17,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 import preparation as P  # nécessaire au chargement des modèles
+import risque_perso as RP  # nécessaire au chargement du modèle de risque personnalisé
 
 DOSSIER_MODELES = Path(__file__).resolve().parent / "modeles"
 
@@ -56,6 +58,12 @@ SALAIRE_APPRIS = {("etudiant", False): (600.0, 6000.0), ("etudiant", True): (600
 VERSION_REGLES = 1
 MOIS_SANS_ECOLE = (7, 8)
 PLANCHER_ALIMENTATION_PCT = 5.0
+
+
+@lru_cache(maxsize=1)
+def modele_risque_perso():
+    """Risque personnalisé (notebook 05), chargé à la première demande."""
+    return joblib.load(DOSSIER_MODELES / "modele_risque_perso.joblib")
 
 
 def _entrees(salaire, profil, enfants, ville, loge_famille, mois_liste):
@@ -136,6 +144,50 @@ def predire(salaire, profil, enfants, ville, loge_famille, mois: int) -> dict:
     return annee["mois"][mois - 1] | {"ville_reconnue": annee["ville_reconnue"], "groupe": annee["groupe"]}
 
 
+def _reel(salaire, depenses_dh: dict) -> tuple[float, float, dict, dict]:
+    """Total, épargne, montants et parts réels d'un mois (parts sur max(revenu, dépenses))."""
+    dep = {c: max(0.0, float(depenses_dh.get(c, 0) or 0)) for c in DEPENSES}
+    total = sum(dep.values())
+    epargne = max(0.0, salaire - total)
+    base = max(salaire, total)
+    reel_dh = dep | {"epargne": epargne}
+    return total, epargne, reel_dh, {c: round(100 * reel_dh[c] / base, 1) for c in CATEGORIES}
+
+
+def risque_personnalise(salaire, profil, enfants, ville, loge_famille,
+                        mois_saisis: dict[int, dict[str, float]]) -> dict:
+    """Risque des 12 mois d'après les dépenses saisies.
+
+    - mois saisi : réel (épargne réelle < seuil), aucun modèle ;
+    - autre mois : modèle du notebook 05, avec chaque mois saisi comme référence ;
+      probabilité et épargne prévue = moyennes sur les mois de référence.
+    """
+    modele = modele_risque_perso()
+    reels = {int(m): _reel(salaire, dep) for m, dep in mois_saisis.items()}
+    cibles = [m for m in range(1, 13) if m not in reels]
+    estimations: dict[int, tuple[float, float]] = {}
+    if cibles and reels:
+        base = _entrees(salaire, profil, enfants, ville, loge_famille, [1]).iloc[0].drop("mois_num").to_dict()
+        X = pd.DataFrame([base | {"mois_num": c, "mois_ref": r} | {f"ref_pct_{k}": v for k, v in pct.items()}
+                          for c in cibles for r, (*_, pct) in reels.items()])
+        X["proba"] = modele.predict_proba(X[RP.ENTREES_PERSO])[:, 1]
+        X["epargne"] = np.clip(modele.epargne_prevue(X[RP.ENTREES_PERSO]), 0, 100)
+        estimations = {int(m): (g.proba.mean(), g.epargne.mean()) for m, g in X.groupby("mois_num")}
+    mois = []
+    for m in range(1, 13):
+        ligne = {"mois": m, "nom_mois": MOIS[m - 1], "evenement": EVENEMENTS_2026.get(m)}
+        if m in reels:
+            pct = reels[m][3]
+            ligne |= {"source": "reel", "epargne_pct": pct["epargne"], "probabilite_risque": None,
+                      "a_risque": pct["epargne"] < SEUIL_RISQUE_PCT}
+        else:
+            proba, ep = estimations[m]
+            ligne |= {"source": "estimation", "epargne_pct": round(float(ep), 1),
+                      "probabilite_risque": round(float(proba), 3), "a_risque": bool(proba >= 0.5)}
+        mois.append(ligne)
+    return {"mois_saisis": sorted(reels), "mois": mois}
+
+
 def analyser(salaire, profil, enfants, ville, loge_famille, mois: int,
              depenses_dh: dict[str, float], budgets_dh: dict[str, float] | None = None) -> dict:
     """Compare les dépenses réelles du mois à la répartition conseillée (et aux budgets fixés).
@@ -145,12 +197,7 @@ def analyser(salaire, profil, enfants, ville, loge_famille, mois: int,
     que pour le formulaire et la dataset).
     """
     conseil = predire(salaire, profil, enfants, ville, loge_famille, mois)
-    dep = {c: max(0.0, float(depenses_dh.get(c, 0) or 0)) for c in DEPENSES}
-    total = sum(dep.values())
-    epargne = max(0.0, salaire - total)
-    base = max(salaire, total)
-    reel_dh = dep | {"epargne": epargne}
-    reel_pct = {c: round(100 * reel_dh[c] / base, 1) for c in CATEGORIES}
+    total, epargne, reel_dh, reel_pct = _reel(salaire, depenses_dh)
     lignes = []
     for c in CATEGORIES:
         ligne = {"categorie": c, "libelle": LIBELLES[c], "reel_dh": round(reel_dh[c]),

@@ -92,3 +92,38 @@ def test_analyse_depenses_et_budgets():
 def test_analyse_depassement_salaire():
     d = client.post("/analyser", json=PROFIL | {"mois": 5, "depenses": {"alimentation": 7000}}).json()
     assert d["depassement_salaire"] is True and d["epargne_reelle_dh"] == 0 and d["mois_a_risque_reel"] is True
+
+
+DEP_SERREES = {"alimentation": 2300, "logement": 2000, "transport": 500, "ecole": 400, "sante": 200,
+               "communication": 150, "shopping": 300, "autres": 150}          # total = 6 000 DH : épargne 0 %
+DEP_ECONOMES = {"alimentation": 1500, "logement": 1200, "transport": 200, "communication": 100}  # épargne 50 %
+
+
+def risque_perso(*mois_dep):
+    return client.post("/risque_personnalise", json=PROFIL | {
+        "mois_saisis": [{"mois": m, "depenses": d} for m, d in mois_dep]})
+
+
+def test_risque_personnalise_reel_et_estimation():
+    r = risque_perso((11, DEP_ECONOMES))
+    assert r.status_code == 200
+    mois = r.json()["mois"]
+    assert len(mois) == 12 and r.json()["mois_saisis"] == [11]
+    nov = mois[10]
+    assert nov["source"] == "reel" and nov["probabilite_risque"] is None
+    assert nov["epargne_pct"] == 50.0 and nov["a_risque"] is False
+    assert all(m["source"] == "estimation" for m in mois if m["mois"] != 11)
+
+
+def test_risque_personnalise_suit_les_depenses():
+    """Même profil : une forte épargne saisie fait baisser le risque des autres mois."""
+    econome = risque_perso((11, DEP_ECONOMES)).json()["mois"]
+    serre = risque_perso((11, DEP_SERREES)).json()["mois"]
+    for e, s in zip(econome, serre):
+        if e["mois"] != 11:
+            assert e["probabilite_risque"] < 0.2 < 0.5 < s["probabilite_risque"]
+
+
+def test_risque_personnalise_mois_en_double_refuse():
+    assert risque_perso((11, DEP_ECONOMES), (11, DEP_SERREES)).status_code == 422
+    assert client.post("/risque_personnalise", json=PROFIL | {"mois_saisis": []}).status_code == 422

@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -62,6 +62,16 @@ class Budgets(Depenses):
 class DemandeAnalyse(DemandeMois):
     depenses: Depenses = Field(..., description="Dépenses réelles du mois en DH (l'épargne est calculée)")
     budgets: Budgets | None = Field(None, description="Budgets fixés par catégorie (DH), facultatif")
+
+
+class MoisSaisi(BaseModel):
+    mois: int = Field(..., ge=1, le=12, examples=[11])
+    depenses: Depenses = Field(..., description="Dépenses réelles du mois en DH")
+
+
+class DemandeRisquePerso(Profil):
+    mois_saisis: list[MoisSaisi] = Field(..., min_length=1, max_length=12,
+                                         description="Mois dont les dépenses réelles sont connues (un mois au plus une fois)")
 
 
 # ---- Modèles de réponse : ils décrivent les réponses de service.py, sans rien changer. ----
@@ -178,6 +188,21 @@ class ReponseAnalyse(BaseModel):
     detail: list[LigneAnalyse]
 
 
+class RisqueMois(BaseModel):
+    mois: int
+    nom_mois: str
+    evenement: str | None
+    source: Literal["reel", "estimation"] = Field(..., description="reel : mois saisi ; estimation : modèle du notebook 05")
+    epargne_pct: float = Field(..., description="Épargne réelle (mois saisi) ou épargne prévue (estimation), en % du revenu")
+    probabilite_risque: float | None = Field(..., description="Probabilité que l'épargne passe sous le seuil ; null pour un mois saisi")
+    a_risque: bool = Field(..., description="Mois saisi : épargne réelle < seuil. Estimation : probabilité >= 0,5")
+
+
+class ReponseRisquePerso(BaseModel):
+    mois_saisis: list[int]
+    mois: list[RisqueMois]
+
+
 @app.get("/sante", summary="État du service", response_model=Sante)
 def sante():
     _, _, _, meta, fiches = S.modeles()
@@ -208,3 +233,13 @@ def predire_annee(d: Profil):
 def analyser(d: DemandeAnalyse):
     return S.analyser(d.salaire, d.profil, d.enfants, d.ville, d.loge_famille, d.mois,
                       d.depenses.model_dump(), d.budgets.model_dump() if d.budgets else None)
+
+
+@app.post("/risque_personnalise", summary="Risque des 12 mois d'après les dépenses déjà saisies",
+          response_model=ReponseRisquePerso)
+def risque_personnalise(d: DemandeRisquePerso):
+    mois = [m.mois for m in d.mois_saisis]
+    if len(set(mois)) != len(mois):
+        raise HTTPException(status_code=422, detail="Chaque mois ne peut être saisi qu'une fois.")
+    return S.risque_personnalise(d.salaire, d.profil, d.enfants, d.ville, d.loge_famille,
+                                 {m.mois: m.depenses.model_dump() for m in d.mois_saisis})

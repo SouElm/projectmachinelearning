@@ -38,7 +38,7 @@ uvicorn api:app --reload --host 0.0.0.0 --port 8000
   - émulateur Android : `http://10.0.2.2:8000` ;
   - simulateur iOS : `http://localhost:8000` ;
   - téléphone réel sur le même Wi-Fi : `http://<IP du PC>:8000`. L'API doit alors être lancée avec `--host 0.0.0.0`.
-- Les tests de l'API se lancent avec `python -m pytest -q tests` (8 tests).
+- Les tests de l'API se lancent avec `python -m pytest -q tests` (12 tests).
 
 ## 3. Endpoints
 
@@ -49,6 +49,7 @@ uvicorn api:app --reload --host 0.0.0.0 --port 8000
 | POST | `/predire` | Écran « Conseil du mois » |
 | POST | `/predire_annee` | Écran « Calendrier » (12 mois + profil) |
 | POST | `/analyser` | Écran « Mes dépenses » : réel contre conseillé, budgets, épargne réelle |
+| POST | `/risque_personnalise` | Écran « Risque » et conseils : risque des 12 mois d'après les dépenses déjà saisies (notebook 05) |
 
 **Corps commun (profil) :**
 ```json
@@ -61,6 +62,7 @@ uvicorn api:app --reload --host 0.0.0.0 --port 8000
 - `/analyser` ajoute aussi :
   - `"depenses"` : les montants en DH des **8 dépenses**. L'épargne n'est pas saisie, elle est calculée ;
   - `"budgets"` (facultatif) : les mêmes clés, plus `epargne`, qui est l'objectif d'épargne.
+- `/risque_personnalise` ajoute `"mois_saisis"` : liste de `{ "mois": 1-12, "depenses": {…} }`, au moins un mois, chaque mois une seule fois. Réponse : pour chaque mois, `source` = `reel` (mois saisi : épargne réelle, pas de probabilité) ou `estimation` (probabilité moyenne sur les mois saisis pris comme référence).
 - En cas d'entrée invalide, l'API renvoie une **erreur 422** (format FastAPI, voir `docs/exemples/erreur_422.json`). Il faut afficher un message clair à l'utilisateur.
 
 ## 4. Écrans attendus (d'après le cahier des charges)
@@ -98,6 +100,7 @@ Le prototype Streamlit (`app.py`) implémente ces écrans. C'est la **référenc
 - Salaire et enfants : le préprocesseur ramène les valeurs dans l'intervalle d'entraînement (0 à 4 enfants). En plus, `service.py` ramène le revenu passé au modèle dans la plage bien couverte de chaque situation (`SALAIRE_APPRIS` : étudiant 600–6 000 DH, salarié locataire 1 000–40 000 DH, salarié logé en famille 1 000–12 000 DH). Les montants en DH restent calculés sur le vrai revenu.
 - Règles de cohérence appliquées après le modèle (`service._coherence`) : logé en famille → logement 0 ; juillet et août → école 0 ; alimentation ≥ 5 % du revenu. La part retirée est redistribuée proportionnellement, et les arrondis gardent des sommes exactes (100 % et revenu en DH).
 - `/sante` renvoie `version_modeles` (date d'entraînement + `VERSION_REGLES` de `service.py`) : l'application recalcule les analyses gardées sur l'appareil quand elle change. Incrémenter `VERSION_REGLES` à chaque modification des règles.
+- Deux risques coexistent : « profils comme le vôtre » (notebook 03, profil seul, AUC réelle 0,62) et « d'après vos dépenses » (notebook 05, forêt aléatoire sur la variation d'épargne entre un mois saisi et le mois visé, AUC réelle 0,81). Sur le formulaire, la règle naïve « comme le mois saisi » fait encore mieux (0,88), car les effets saisonniers simulés sont plus forts que ceux déclarés.
 - Le risque (forêt aléatoire) et la répartition (SVR) sont deux modèles distincts : dans environ 5 % des cas, une épargne estimée élevée peut coexister avec une alerte, et inversement.
 
 ## 7. Ce que Claude Code ne doit pas faire

@@ -1,11 +1,12 @@
 /**
  * Recommandations construites uniquement à partir des sorties des modèles (via l'API) :
  * - estimations : répartition (SVR), probabilité de risque (forêt aléatoire), profil K-Means estimé ;
+ * - risque d'après les dépenses saisies (modèle du notebook 05), prioritaire sur le risque « profil seul » ;
  * - réel : analyse des dépenses saisies (épargne réelle, écarts au typique, profil K-Means selon les dépenses).
  * Aucun conseil générique inventé : chaque texte cite les chiffres d'où il vient.
  * Ce module n'importe rien de React Native : il se teste sous Node.
  */
-import type { Categorie, ReponseAnalyse, ReponseAnnee, ReponsePredire } from './api/types';
+import type { Categorie, ReponseAnalyse, ReponseAnnee, ReponsePredire, ReponseRisquePerso } from './api/types';
 import { dh, pct, pctSimple, probabilite } from './format';
 import { libelleCategorie, nomMois } from './libelles';
 
@@ -32,16 +33,24 @@ const ECART_MIN_RELATIF = 0.2;
  */
 export const POSTES_PEU_FIABLES: readonly string[] = ['logement', 'transport', 'ecole'];
 
+function listeMois(mois: number[]): string {
+  const noms = mois.map((m) => nomMois(m).toLowerCase());
+  return noms.length <= 1 ? noms.join('') : `${noms.slice(0, -1).join(', ')} et ${noms[noms.length - 1]}`;
+}
+
 export function construireRecommandations({
   conseil,
   annee,
   analyse,
   seuil,
+  perso = null,
 }: {
   conseil: ReponsePredire;
   annee: ReponseAnnee | null;
   analyse: ReponseAnalyse | null;
   seuil: number;
+  /** Risque d'après les dépenses saisies (/risque_personnalise), si au moins un mois est saisi. */
+  perso?: ReponseRisquePerso | null;
 }): Recommandation[] {
   const r: Recommandation[] = [];
   const nom = nomMois(conseil.mois).toLowerCase();
@@ -136,14 +145,31 @@ export function construireRecommandations({
     });
   }
 
-  // ---- 2. Estimations du modèle pour le mois
-  if (conseil.alerte_epargne) {
+  // ---- 2. Risque du mois
+  // Mois saisi : le constat réel (section 1) fait foi, pas d'estimation du risque.
+  // Sinon : risque d'après les dépenses saisies s'il existe, à défaut celui des profils comme le vôtre.
+  const persoMois = perso?.mois.find((m) => m.mois === conseil.mois && m.source === 'estimation');
+  const depuis = perso ? listeMois(perso.mois_saisis) : '';
+  if (analyse) {
+    // rien : voir « Épargne réelle » plus haut
+  } else if (persoMois && persoMois.probabilite_risque !== null) {
+    r.push({
+      id: persoMois.a_risque ? 'perso-risque' : 'perso-sans-risque',
+      type: persoMois.a_risque ? 'alerte' : 'succes',
+      source: 'estimation',
+      titre: `Risque d'après vos dépenses : ${probabilite(persoMois.probabilite_risque)} en ${nom}`,
+      texte: persoMois.a_risque
+        ? `D'après vos dépenses réelles de ${depuis}, votre épargne risque de passer sous ${pctSimple(seuil)} du revenu ce mois-ci. Anticipez les grosses dépenses.`
+        : `D'après vos dépenses réelles de ${depuis}, votre épargne devrait rester au-dessus de ${pctSimple(seuil)} du revenu ce mois-ci.`,
+      ecran: '/risque',
+    });
+  } else if (conseil.alerte_epargne) {
     r.push({
       id: 'estimation-risque',
       type: 'alerte',
       source: 'estimation',
       titre: `Risque d'épargne estimé à ${probabilite(conseil.probabilite_risque)} en ${nom}`,
-      texte: `Le modèle estime probable que l'épargne passe sous ${pctSimple(seuil)} du revenu ce mois-ci. Épargne typique estimée : ${dh(conseil.montants_dh.epargne)} (${pct(conseil.parts_pct.epargne)}). Anticipez les grosses dépenses.`,
+      texte: `Pour les profils comme le vôtre, l'épargne passe probablement sous ${pctSimple(seuil)} du revenu ce mois-ci. Épargne typique estimée : ${dh(conseil.montants_dh.epargne)} (${pct(conseil.parts_pct.epargne)}). Saisissez vos dépenses pour un risque calculé d'après vous.`,
       ecran: '/risque',
     });
   } else {
@@ -152,7 +178,7 @@ export function construireRecommandations({
       type: 'succes',
       source: 'estimation',
       titre: `Risque d'épargne estimé à ${probabilite(conseil.probabilite_risque)} en ${nom}`,
-      texte: `Sous le seuil d'alerte de 50 %. Épargne typique estimée : ${dh(conseil.montants_dh.epargne)} (${pct(conseil.parts_pct.epargne)}).`,
+      texte: `Sous le seuil d'alerte de 50 % pour les profils comme le vôtre. Épargne typique estimée : ${dh(conseil.montants_dh.epargne)} (${pct(conseil.parts_pct.epargne)}).`,
       ecran: '/risque',
     });
   }
@@ -177,8 +203,22 @@ export function construireRecommandations({
     }
   }
 
-  // Autres mois de l'année où le modèle prévoit une alerte.
-  if (annee) {
+  // Autres mois de l'année à risque : d'après les dépenses saisies si possible, sinon d'après le profil.
+  if (perso) {
+    const autres = perso.mois.filter((m) => m.mois !== conseil.mois && m.source === 'estimation' && m.a_risque);
+    r.push({
+      id: 'perso-autres-mois',
+      type: autres.length ? 'info' : 'succes',
+      source: 'estimation',
+      titre: autres.length
+        ? `${autres.length} autre${autres.length > 1 ? 's' : ''} mois à risque d'après vos dépenses`
+        : "Aucun autre mois à risque d'après vos dépenses",
+      texte: autres.length
+        ? autres.map((m) => `${nomMois(m.mois)} (${probabilite(m.probabilite_risque ?? 0)})`).join(', ') + `. Estimé à partir de vos dépenses réelles de ${depuis}.`
+        : `Estimé à partir de vos dépenses réelles de ${depuis} : l'épargne devrait rester au-dessus de ${pctSimple(seuil)} les mois non saisis.`,
+      ecran: '/risque',
+    });
+  } else if (annee) {
     const autres = annee.mois.filter((m) => m.mois !== conseil.mois && m.probabilite_risque >= SEUIL_ALERTE);
     if (autres.length) {
       const sansAlerte = annee.mois.filter((m) => m.probabilite_risque < SEUIL_ALERTE);
@@ -186,13 +226,13 @@ export function construireRecommandations({
         id: 'estimation-autres-mois',
         type: 'info',
         source: 'estimation',
-        titre: `${autres.length} autre${autres.length > 1 ? 's' : ''} mois à risque estimé${autres.length > 1 ? 's' : ''} en 2026`,
+        titre: `${autres.length} autre${autres.length > 1 ? 's' : ''} mois à risque pour les profils comme le vôtre`,
         texte:
           autres.length <= 4
             ? autres.map((m) => `${nomMois(m.mois)} (${probabilite(m.probabilite_risque)})`).join(', ') + '.'
             : sansAlerte.length
-              ? `${sansAlerte.length > 1 ? 'Seuls' : 'Seul'} ${sansAlerte.map((m) => nomMois(m.mois).toLowerCase()).join(', ')} ${sansAlerte.length > 1 ? 'restent' : 'reste'} sous le seuil d'alerte : pour votre profil, une épargne régulière est difficile la plupart des mois.`
-              : "Aucun mois n'est sous le seuil d'alerte : pour votre profil, une épargne régulière est difficile toute l'année.",
+              ? `${sansAlerte.length > 1 ? 'Seuls' : 'Seul'} ${sansAlerte.map((m) => nomMois(m.mois).toLowerCase()).join(', ')} ${sansAlerte.length > 1 ? 'restent' : 'reste'} sous le seuil d'alerte. Saisissez vos dépenses pour un risque calculé d'après vous.`
+              : "Aucun mois n'est sous le seuil d'alerte pour les profils comme le vôtre. Saisissez vos dépenses pour un risque calculé d'après vous.",
         ecran: '/risque',
       });
     }

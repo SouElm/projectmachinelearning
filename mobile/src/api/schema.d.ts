@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/risque_personnalise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Risque des 12 mois d'après les dépenses déjà saisies */
+        post: operations["risque_personnalise_risque_personnalise_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -222,6 +239,45 @@ export interface components {
              */
             mois: number;
         };
+        /** DemandeRisquePerso */
+        DemandeRisquePerso: {
+            /**
+             * Salaire
+             * @description Revenu mensuel total en DH (aides comprises)
+             * @example 6000
+             */
+            salaire: number;
+            /**
+             * Profil
+             * @example salarie
+             * @enum {string}
+             */
+            profil: "etudiant" | "salarie";
+            /**
+             * Enfants
+             * @default 0
+             * @example 2
+             */
+            enfants: number;
+            /**
+             * Ville
+             * @description Agadir, Autre, Casablanca, Fes, Marrakech, Meknes, Oujda, Rabat, Tanger (une autre valeur est acceptée et traitée comme ville inconnue)
+             * @example Fes
+             */
+            ville: string;
+            /**
+             * Loge Famille
+             * @description Vit chez sa famille, sans loyer
+             * @default false
+             * @example false
+             */
+            loge_famille: boolean;
+            /**
+             * Mois Saisis
+             * @description Mois dont les dépenses réelles sont connues (un mois au plus une fois)
+             */
+            mois_saisis: components["schemas"]["MoisSaisi"][];
+        };
         /** Depenses */
         Depenses: {
             /** Alimentation */
@@ -317,6 +373,16 @@ export interface components {
              * @description Uniquement pour la ligne epargne
              */
             objectif_epargne_atteint?: boolean | null;
+        };
+        /** MoisSaisi */
+        MoisSaisi: {
+            /**
+             * Mois
+             * @example 11
+             */
+            mois: number;
+            /** @description Dépenses réelles du mois en DH */
+            depenses: components["schemas"]["Depenses"];
         };
         /**
          * MontantsDh
@@ -456,6 +522,43 @@ export interface components {
             /** Ville Reconnue */
             ville_reconnue: boolean;
             groupe: components["schemas"]["Groupe"];
+        };
+        /** ReponseRisquePerso */
+        ReponseRisquePerso: {
+            /** Mois Saisis */
+            mois_saisis: number[];
+            /** Mois */
+            mois: components["schemas"]["RisqueMois"][];
+        };
+        /** RisqueMois */
+        RisqueMois: {
+            /** Mois */
+            mois: number;
+            /** Nom Mois */
+            nom_mois: string;
+            /** Evenement */
+            evenement: string | null;
+            /**
+             * Source
+             * @description reel : mois saisi ; estimation : modèle du notebook 05
+             * @enum {string}
+             */
+            source: "reel" | "estimation";
+            /**
+             * Epargne Pct
+             * @description Épargne réelle (mois saisi) ou épargne prévue (estimation), en % du revenu
+             */
+            epargne_pct: number;
+            /**
+             * Probabilite Risque
+             * @description Probabilité que l'épargne passe sous le seuil ; null pour un mois saisi
+             */
+            probabilite_risque: number | null;
+            /**
+             * A Risque
+             * @description Mois saisi : épargne réelle < seuil. Estimation : probabilité >= 0,5
+             */
+            a_risque: boolean;
         };
         /** Sante */
         Sante: {
@@ -630,6 +733,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReponseAnalyse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    risque_personnalise_risque_personnalise_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DemandeRisquePerso"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReponseRisquePerso"];
                 };
             };
             /** @description Validation Error */
